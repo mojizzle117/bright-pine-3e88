@@ -1,0 +1,203 @@
+COUPON LAB | MONDAY, 7 DECEMBER 2026 | BEST BUT LOST
+Part B of the full R2 office guide
+
+For the existing result, start with B1 in the running app. Only B3 and B4
+change references or prepare a run, after the desk confirms their meaning.
+For commands use the approved Windows Miniconda Prompt in the installed
+folder containing run_coupon_lab.py. Part A (changed_START_HERE.txt, A1)
+explains how to make the settings.TEST.json copy and isolate output_folder.
+Keep case data, terminal output and office paths internal.
+
+B1. START WITH COMPARISON COVERAGE
+
+1. Open one known, completed monthly run. Internally note the actual run
+   folder and feedback month. Select Best but lost. On each platform select
+   the SAME covered month and Population explicitly; switching platforms can
+   reset Population. Use All report RFQs for a broad diagnostic, or the
+   four-currency non-FX population to reproduce a restricted result. Clear
+   other filters, choose Measure = RFQs and Quoted term = All terms.
+2. Read the counts directly below Comparison coverage: comparable / firm.
+   Firm means a confirmed timely tradable quote in the selected feedback
+   cohort. Both wins and losses enter the coverage calculation. A low
+   percentage means only a small share of these quotes can be compared.
+   Each platform has its own eligible cohort. Missing or uncertain quote
+   qualification is outside the firm base.
+3. Separate coverage from the Best-but-lost rate. The latter is tied-or-
+   better losses divided by ALL comparable quotes at the executed level or
+   better, including qualifying desk wins. If firm = 0, coverage is
+   Unavailable. If comparable at-or-better = 0, the best-but-lost rate is
+   Unavailable even when coverage is positive. A covered base and zero
+   qualifying losses can legitimately give 0%. If Requested CHF alone is
+   unavailable, switch back to RFQs and check missing requested CHF/FX.
+   If a platform/month is absent, check actual file coverage and filters.
+4. In RFQ drilldown choose Outcome > Comparison unavailable. Look at rows
+   labelled “Firm quote without a comparable level”. Read Quoted term and
+   Coverage note. “Unknown quote qualification” is also offered here but
+   does not explain the missing share of *confirmed firm* quotes.
+   Identify the leading term/note combination in the office. Inspecting a
+   single page can suggest a cause; it cannot establish the most frequent one.
+
+Optional shortcut for many cases: copy the companion changed_READ_COVERAGE.py.txt
+beside run_coupon_lab.py via the approved route. Leave the .txt extension.
+It reads the chosen completed run locally, using the app's own rules. It
+groups missing firm comparisons by term and reason, without printing RFQ
+rows or prices. Use the same Population and month as the screen. Example
+for the unrestricted population; substitute your actual month and run:
+
+    set "RUN=C:\CouponLab\PilotOutputs\YOUR_COMPLETED_RUN"
+    set "MONTH=2026-11"
+    python -B changed_READ_COVERAGE.py.txt --run "%RUN%" --month %MONTH% --platform PLATFORM_A --population all
+    python -B changed_READ_COVERAGE.py.txt --run "%RUN%" --month %MONTH% --platform PLATFORM_B --population all
+
+Use restricted for the four-currency non-FX Population. PLATFORM_A is the
+UBS role and PLATFORM_B the Deritrade role in this project. Match the desk's
+active brand assignment. Without the companion, the built-in drilldown is
+sufficient for inspecting individual cases.
+
+B2. FOLLOW THE COVERAGE NOTE
+
+  Missing or conflicting solve for this RFQ
+    On UBS confirm the exact feedback RFQ maps uniquely to the intended SLD
+    request and SOLVE_FOR. Investigate missing links, conflicting matches or
+    solve labels internally. Picking a coupon field cannot fix a missing
+    solve.
+
+  No confirmed quote and execution field pair for this payoff
+    Deritrade supplies Solve for, Quoted level and Traded level. UBS has
+    separate Return, Strike and barrier fields. R2 has built-in strike and
+    narrowly defined protective knock-in comparisons. COUPON_PA does not
+    automatically map to Return. If this term and note dominate, use B3.
+    If another term dominates, verify that actual term's pair and direction.
+
+  Missing or invalid quote or executed level
+    Check both actual source cells on the same eligible RFQ, including raw
+    types, dash/blank, fraction versus percentage points and the configured
+    decimal/thousands separators. Preserve genuine missing levels.
+
+  Customer payoff direction is unknown
+    Confirm which way is better for the customer with the remaining product
+    terms held fixed. A generic barrier may refer to different legs.
+    Equality within the tie band can be classified for a confirmed comparable
+    pair even where an unequal result has no reviewed direction.
+
+  Office mapping awaiting review / reprepare with reviewed office mapping
+    Check the active reference and the version of the saved run. A saved
+    older judgment may lack the fields needed to calculate an exact gap.
+    Apply B3/B4 using a reviewed definition. A generic header-only mapping
+    ships in R2; first inspect the effective office file.
+
+Where the desk wins or loses, feedback distinguishes ZKB from “Other”.
+Tied-or-better losses are a useful desk indicator. Neither low coverage
+nor the indicator establishes who matched a particular quote.
+
+B3. CONDITIONAL UBS COUPON FIX — ONLY IF THE EVIDENCE SUPPORTS IT
+
+Get the feedback/source owner and a desk colleague to confirm, internally:
+  [ ] For UBS SOLVE_FOR = COUPON_PA, “Quoted Return” is ZKB's final timely
+      tradable quoted annual coupon, and “Traded Return” is the comparable
+      executed annual coupon. Confirm both are on the same basis and other
+      terms are fixed. Higher is better for the defined customer.
+  [ ] Check raw storage of each field separately on known cases: 0.06 for
+      6% is fraction; 6 for 6% is percent. Check workbook values and source
+      format; literal strings such as "6%" need a verified parsing decision.
+  [ ] This is valid for EVERY product covered by that platform + solve.
+      R2 allows one rule per platform and solve, without a product-family
+      discriminator. If the rule fits only some products, retain the gap and
+      bring back that generic distinction for a targeted code change.
+
+Once confirmed, inspect references.comparisons in the actual office
+settings. Copy its current CSV (including existing reviewed rules) to a new
+TEST reference file and point ONLY references.comparisons in settings.TEST.json
+to that copy. For example, if the active file is reference/comparison_rules.csv,
+make a sibling called comparison_rules.TEST.csv and set the "comparisons"
+entry inside "references" to "reference/comparison_rules.TEST.csv". Preserve
+the other reference paths, header, comma delimiter, UTF-8 and exact spellings.
+Edit the existing row for the key or add one if absent; avoid duplicate keys.
+An unreviewed row can suppress a built-in rule. Keep drafts outside the active
+reference. Fictional conditional example, both raw values stored as fractions:
+
+    Platform,Solve_for,Our_field,Executed_field,Direction,Our_scale,Executed_scale,Unit,Tolerance,Reviewed,Note
+    PLATFORM_A,COUPON_PA,Quoted Return,Traded Return,higher,fraction,fraction,% p.a.,0.00005,true,Desk verified annual coupon pair
+
+Use this example only if ALL those properties have been verified in the
+office. Choose percent independently for either side if its raw values are
+expressed in percentage points. Tolerance is a canonical fraction used by
+the older quoted-loss grouping; 0.00005 as a fraction equals 0.005 percentage
+points. In Best but lost the tie test is fixed: absolute unrounded gap
+strictly below 0.005 percentage points on either platform. The legacy
+grouping can treat a boundary differently. Check affected existing views
+before promoting a comparison rule. “mapping-review” builds a reason-code
+worksheet and does not activate comparison rules.
+
+B4. REPREPARE IN TEST, VERIFY, THEN DECIDE WHAT TO PROMOTE
+
+Check that settings.TEST.json points to the intended feedback files, SLD hook,
+TEST comparison reference and a separate TEST output_folder. Original
+feedback, reviewed references and extraction access must be available to
+prepare a new run. Changes to a CSV do not recalculate a previously saved
+monthly run. Stop at the first failing stage; a failed prepare gives you no
+new accepted run.
+
+    set "CFG=settings.TEST.json"
+    python run_coupon_lab.py check --settings "%CFG%" --step references
+    python run_coupon_lab.py check --settings "%CFG%"
+    python run_coupon_lab.py prepare --settings "%CFG%"
+
+The reference check parses the files. The full check also validates feedback
+headers and configuration. The preparation actually reads the configured
+sources. If the problem is feedback parsing, use check --step feedback with
+the same --settings. Keep inputs stable throughout the preparation.
+
+Copy the full “Completed run” directory printed by prepare. Use it for both
+commands below. Stop the separate TEST browser server with Ctrl+C in its
+own prompt if it is still using port 8087.
+
+    set "NEWRUN=C:\CouponLab\PilotTest\monthly_outputs\YOUR_NEW_RUN"
+    python run_coupon_lab.py reconcile --settings "%CFG%" --run "%NEWRUN%"
+    python run_coupon_lab.py start --settings "%CFG%" --run "%NEWRUN%" --port 8087
+
+Reconcile points to the internal worksheet; the colleague's comparison
+provides business sign-off. Repeat B1. Compare the same month, Population,
+filters and measure before/after. If only a comparison mapping changed,
+expect the same firm RFQ base on identical source inputs. Check that newly
+comparable cases belong to the reviewed solve and remaining exclusions are
+explained. If the firm base moved, first reconcile changed source inputs,
+quote classification and filters. More coverage is useful only when the
+comparisons are sound; do not force any platform toward a chosen coverage target.
+
+Spot-check inside the office: one tied loss, one strictly better loss, one
+worse loss and a desk win, wherever present. In a fictional annual-coupon example,
+illustrative values against 6.000% executed are 5.996% (tie, 0.004 pp),
+5.995% (worse, 0.005 pp) and 6.005% (better, 0.005 pp). Test the gap sign
+and the at-or-better denominator. In Distance from the winning level,
+compare shortfalls within a term and unit. Also check a known original
+Overview RFQ count/Hit Rate, and the legacy quoted-loss grouping if used.
+
+Once accepted, apply the reviewed settings/reference through the desk's
+normal process. Preserve the current office reference and its working run.
+Use the accepted row with the intended office settings. Repeat the B4 check
+and prepare commands with CFG set to the ACTUAL settings file, then reconcile
+and open the specific new office run. A successful prepare updates latest.json
+in that settings file's output_folder. Confirm the first four views and
+the reviewed Best but lost case in that run before asking the team to use it.
+Retain the previous working settings, reference, run and pointer until the
+desk has signed off. For a failed test, close the TEST session and open the
+original working run; the TEST store and output folder are separate.
+
+
+END-OF-DAY RETURN
+
+Daily: selected day and source mode checked; saved at agreed cutoff /
+reconstructed / missing; each unresolved KPI has a quality category or
+owner. Monday's accepted capture reopened for Tuesday, or the desk report
+is agreed as fallback.
+
+Best but lost: leading missing term and coverage note identified; coupon
+mapping confirmed / rejected / pending; signs and denominator checked on
+known cases. Remaining gaps can be legitimate.
+
+Smallest useful update for this project: “Friday saved/missing/reconstructed;
+Monday preview succeeded/failed at [stage]; first incomplete item was
+[request coverage / trade coverage / CHF / PnL / history]; UBS leading term
+and note [generic labels]; same-basis annual coupon verified yes/no/unknown.”
+Keep private settings, values, files, paths, output, screenshots and IDs at work.
