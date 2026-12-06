@@ -1,0 +1,372 @@
+COUPON LAB | MONDAY, 7 DECEMBER 2026 | WINDOWS OFFICE GUIDE
+Diagnose unavailable Daily figures and comparison coverage
+
+Use the full R2 copy you already installed. Its delivery ID is
+coupon-lab-office-full-20261202-r2. The underlying runtime identifies itself
+as coupon-lab-office-0.10.0-domino.1. This guide is for the local Windows
+app. The first four views already work. Start with the open app; skip setup
+steps for which you already have a verified working configuration.
+
+FIRST FIVE MINUTES — BEFORE THE MORNING CALL
+
+1. Open Daily Reporting. Write down the selected Zurich date, the source
+   status, and “Last successful source read” internally. Look at the large
+   numbers on the six cards separately from their smaller trend and YTD lines.
+2. Monday normally opens Friday 4 December, unless your configured desk
+   holidays select a different day. Friday's screen reads a saved Daily
+   capture from the reporting store. Refreshing Friday reopens that capture.
+   An empty TEST store, the wrong store or an uncaptured Friday can give six
+   Unavailable values even while the monthly views work.
+3. Click Today, verify Monday 7 December, then Refresh once. Look for a new
+   successful source-read time or a refresh error. “View refreshed” is when
+   the page was rendered. A retained last-good read can still be on screen
+   after an error. Monday is in progress.
+4. If Today works and Friday is missing, use A3. If Today fails, use A2.
+   If Today has product rows but the cards are unavailable, use A4. Before
+   running commands, set up the TEST prompt in A1; for A4 get the dated
+   preview in A2 first.
+   For the Monday call, use the established desk report for any figure whose
+   source, scope or cutoff you cannot verify. Use the actual Friday close
+   if it exists. A Monday reconstruction cannot establish Friday's close.
+5. Best but lost reads the saved MONTHLY run. Open the second part of this
+   guide, changed_BEST_BUT_LOST.txt, at B1 to inspect the existing result.
+   Both guides start with features already installed. The optional plain-text
+   checker, changed_READ_COVERAGE.py.txt, is useful for deeper diagnosis.
+
+Who does what: the app operator runs the checks. A desk colleague confirms cutoff,
+scope, known totals and quoted-term meanings. Involve the internal source
+owner for an unresolved field, join, permission or pricing-file problem.
+Keep terminal output, reports, settings, paths and record-level checks inside
+the office. The result to bring back can be a stage or coverage-note category
+and pass/fail/unknown; the guide works without exporting records.
+
+
+A1. OPEN THE RIGHT ENVIRONMENT AND IDENTIFY THE THREE DATA LOCATIONS
+
+Use the approved Windows Miniconda Prompt (cmd.exe) for the working app.
+Replace example paths with internal paths. Run one command per line. The
+folder you enter must contain run_coupon_lab.py and the active settings file.
+
+    pushd "C:\CouponLab\coupon-lab-office-full-20261202-r2"
+    python --version
+    python -c "import sys,dash; from zoneinfo import ZoneInfo; print(sys.executable, dash.__version__, ZoneInfo('Europe/Zurich'))"
+    python run_coupon_lab.py support --settings settings.json
+
+Expect the approved Python 3.12+ environment, the office Dash pin 4.4.1,
+the Zurich timezone and the runtime printed above. If your launcher uses
+another interpreter or settings filename, use those here. If timezone or
+imports fail, use the working environment or ask internal support for its
+approved package setup. “support” reports runtime/configuration metadata;
+the live-read test is in A2.
+
+Confirm these locations internally before changing a file:
+
+  Monthly completed run     Directory with manifest.json, snapshot.json and
+                            reconciliation.json. Best but lost reads this.
+  Daily reporting store     daily_reporting.store. Writable SQLite database
+                            for day captures, manual entries and comments.
+                            Friday and another PC must use the intended file.
+  Voice pricing source      daily_reporting.voice_database, when configured.
+                            Existing read-only pricing SQLite file, separate
+                            from the reporting store. Daily also needs SLD.
+
+The shipped default store is ../coupon_lab_reporting/daily.sqlite3; sibling
+installations can resolve to the same file. Relative paths resolve from the
+settings file's directory. The generic package supplies no office pricing
+database or connection credentials. If the header says “Synthetic
+demonstration”, reopen the real office run with the real settings.
+
+For diagnosis that needs configuration changes, use a separate TEST copy.
+Keep your current app open if colleagues need it. In the installed folder,
+first check whether settings.TEST.json already exists. Reuse a verified TEST
+file, or copy the *working* settings once to a new sibling:
+
+    copy /-Y "settings.json" "settings.TEST.json"
+    notepad "settings.TEST.json"
+
+If asked to overwrite an existing file, decline and inspect it first.
+In the TEST file change only the keys you need. Keep all other current keys,
+including private source mappings and reviewed references. Use forward
+slashes or doubled backslashes in JSON strings. Example values by key:
+
+  daily_reporting.store           C:/CouponLab/PilotTest/daily.TEST.sqlite3
+  daily_reporting.voice_database  The approved, existing pricing file used
+                                  by your desk (see A4 for SLD-only mode)
+  output_folder                   C:/CouponLab/PilotTest/monthly_outputs
+
+Create the approved TEST directory first. Put it on storage approved for
+this test. The reporting process needs permission to create/write the TEST
+file and its journal in the parent directory. A new TEST store starts with
+no Friday capture, YTD history or comments. To test a real saved day, restore
+an approved consistent backup of the intended office reporting store to the
+TEST path. Use the office SQLite backup procedure with other writers stopped
+as appropriate; copying only the main file during writes can lose data.
+Configure the same TEST file on both PCs for a shared-store test.
+
+In Notepad, find the existing "daily_reporting": { ... } block. Edit its
+"store" string there and retain "holidays", "source" and any other office
+keys. When integrated voice is intended, "voice_database" belongs in that
+same block. "output_folder" belongs at the outermost level of settings,
+beside "daily_reporting"; add it there if absent. Use one key per setting,
+commas between entries, and save as UTF-8 without a BOM. This first Python
+command checks the JSON syntax without printing settings:
+
+    set "CFG=settings.TEST.json"
+    python -m json.tool "%CFG%" > NUL
+    python run_coupon_lab.py support --settings "%CFG%"
+
+To see the effect of TEST settings in the browser, start a separate session
+with the full path of your known completed monthly run:
+
+    set "RUN=C:\CouponLab\PilotOutputs\YOUR_COMPLETED_RUN"
+    python run_coupon_lab.py start --settings "%CFG%" --run "%RUN%" --port 8087
+
+Open Daily Reporting in that session. Choose a free port if needed. Leave
+this prompt open. Use a second approved prompt for the next commands, run
+the same pushd and set CFG there as well. Environment variables belong to
+each prompt. After editing settings, stop the TEST server with Ctrl+C and
+relaunch it with the same settings. The standard BAT uses its normal settings;
+it does not automatically select settings.TEST.json.
+
+
+A2. RUN ONE DATED PREVIEW — FIRST CHECK FOR FAILED READS
+
+From the installed folder in the second prompt, run the Monday preview:
+
+    set "CFG=settings.TEST.json"
+    set "D=2026-12-07"
+    python run_coupon_lab.py daily-capture --settings "%CFG%" --date %D% --preview
+
+Expected success: the terminal prints the day, read_at, requests, eflow,
+voiceflow, warnings and trade_economics, then “Internal preview. No daily
+snapshot was saved.” It can initialize the TEST reporting file and its
+journal. It reads the live sources and can print financial results. Keep
+the terminal in the office. Do this once per investigation or after a fix.
+If you change settings or permissions, repeat the same date preview first,
+then relaunch the TEST browser against the same settings. With a successful
+preview but a blank browser, compare date, source mode, settings file, store
+and run before changing any calculation.
+
+If it stops with an error, work only on the named stage before retrying:
+
+  Settings / references   Check the active JSON and reviewed file paths
+                          from its directory. Opening an old monthly run
+                          can succeed even if fresh reads cannot load the
+                          current references.
+  Storage / access        Verify the intended TEST store, parent directory,
+                          create/write/journal permissions, other writers
+                          and whether the store is a valid reporting DB.
+                          Check with support on locks or integrity errors.
+                          Keep original files and journals for recovery.
+  SLD / connection        Use the working read-only hook configured under
+                          sld.connection_module (normally office_connection.py),
+                          the approved client and the same Python environment.
+                          Internally check product/request view access and the
+                          selected-day read. The monthly screen uses a snapshot;
+                          it can open while the live reader fails.
+  Voice pricing / access  Check the existing pricing file is accessible
+                          read-only and distinct from the writable store.
+                          It must expose request.id, request.creation_date
+                          and request.product_id. subscription_product and
+                          underlying1 through underlying5 are optional. A
+                          row-limit error requires reviewing the source
+                          scope/bound with its owner: R2 checks pricing
+                          history for earlier requests and subscriptions.
+                          Truncating history can change ownership and counts.
+  Source aliases / dates Check the canonical aliases in A4; restore the
+                          approved query or correct its mapping internally.
+                          Use the exact error stage/field for diagnosis.
+
+A preview that finishes with JSON can still have incomplete populations.
+The relevant checks then move to A4. A green monthly “check” or a successful
+synthetic self-test does not test this live Daily source path.
+
+
+A3. FRIDAY SAVED, FRIDAY MISSING, OR FRIDAY STALE
+
+  * Saved Friday: Check Friday's source-read time, its saved time and
+    whether the status says Reconstructed. Agree the source cutoff and the
+    six desk figures with a colleague. Seeing the expected manual comment
+    or product rows alone cannot verify the totals.
+  * Friday missing in TEST but present in the running office app: verify
+    which reporting file each used. Open the consistent TEST restore if you
+    need a side-by-side check. Pointing at the right monthly run will not
+    bring across the Daily history.
+  * Friday missing everywhere or its original read was incomplete: use a
+    non-saving Friday preview to diagnose the source as it exists today:
+
+    python run_coupon_lab.py daily-capture --settings "%CFG%" --date 2026-12-04 --preview
+
+    Label this a later reconstruction. To view that reconstruction in the
+    dashboard, capture it only in a separate TEST store without a capture
+    for Friday, after checking the preview. Capture makes another read.
+    Reopen the date and compare its actual read time and figures:
+
+    python run_coupon_lab.py daily-capture --settings "%CFG%" --date 2026-12-04
+
+    R2 retains the first saved source capture for a date. Repeating a capture
+    or editing a comment cannot repair that source payload. For a comparative
+    test use a different TEST store; protect the original history.
+
+
+A4. THE READ SUCCEEDED BUT THE KPI CARDS SAY UNAVAILABLE
+
+Start with a single day and open the eflow and voiceflow sections in the
+terminal preview. Inspect request_coverage_complete, trade_coverage_complete
+and known_request_count in each. Then inspect eflow.missing_volume_count,
+eflow.missing_pnl_count, voiceflow.request_eligibility and warnings.
+
+  Signal                                What to do
+  No successful source read             Return to A2. Check the named stage.
+  False request coverage for a flow     The desk total is unknown even if
+                                        some requests were confirmed. Trace
+                                        classification and product joins.
+  False trade coverage for a flow       The flow's trade total is withheld.
+                                        Resolve missing/ambiguous membership,
+                                        links or conflicting evidence before
+                                        summing. Matched rows can still show.
+  Both flows incomplete, activity shows First check the shared voice/SLD
+                                        identity and eligibility evidence
+                                        below. The activity chart reads
+                                        products separately; its bars alone
+                                        do not establish tradable RFQ links.
+  Counts available, CHF volume missing  Trace amount, currency, and the
+                                        applicable monthly CHF factor.
+  Counts/volume available, PnL missing  Trace native PnL or the annual
+                                        margin, size and lifetime mapping.
+  Only trends, YTD or averages missing  Check historical day coverage or
+                                        the observation denominator below.
+
+Optional precision check for the “both flows incomplete” branch: after a
+successful SLD + voice pricing preview, save changed_READ_COVERAGE.py.txt
+beside run_coupon_lab.py and run the following once for the SAME date and
+TEST settings. This repeats the read of the approved sources. It prints
+quality counts and four coverage flags; it does not save a day or open the
+reporting store. For SLD-only mode, use the ordinary preview above.
+
+    python -B changed_READ_COVERAGE.py.txt --daily --date %D% --settings "%CFG%"
+
+Interpret the counts by population. Pricing-history invalid IDs, conflicting
+request IDs, invalid dates and missing/noncanonical links can affect historic
+membership. The voice eligibility split is for requests created on the
+selected day. SLD residual counts refer to the SLD population after pricing
+membership is removed. Public or out-of-desk exclusions can be entirely
+correct. A positive excluded count alone does not show a broken source.
+
+Requests and trades — desk and source owner
+
+  1. Check the source label. “SLD + voice pricing” uses both sources. Without
+     daily_reporting.voice_database, R2 uses SLD-only and labels its voice
+     population “SLD Manual”. That population can differ from structuring
+     voice. Omitting the pricing source just to clear errors changes the KPI.
+  2. Confirm the reporting timezone and bounds in the office session: Zurich
+     midnight inclusive through the next midnight exclusive. Count distinct
+     eFlow request IDs on creation day. For eFlow and the SLD-only reader,
+     count eligible trades on product initial fixing in ACTIVE or ISSUING
+     state; the RFQ can be older. Integrated structuring voice counts an
+     eligible ordinary product created and priced on the day, even when
+     initial fixing is later. A subscription issuance counts on initial
+     fixing. Verify the applicable product or RFQ is counted once. Revisions
+     or fee/hedge joins must not multiply it.
+  3. In integrated mode, trace one pricing request's exact id, creation_date
+     and product_id to SLD_PRODUCT.ID internally. Check distinct pricing
+     request IDs for voice; SLD Manual contains additional flow. Check for
+     invalid or conflicting request IDs/dates, missing/noncanonical product
+     links, or one product claimed by both eFlow and voice. A history-level
+     identity problem can affect both flow totals even with products visible.
+     In voiceflow.request_eligibility compare confirmed_non_public,
+     excluded_public, excluded_originator and unresolved for the day. Resolve
+     unknowns at the source, keeping proven exclusions distinct. A manual
+     “pre-hedge” or “win” cannot fix an incomplete source population.
+  4. Check the six exact SLD_PRODUCT.ORIGINATOR values used for source-linked
+     desk totals: ETRADINGPRO, DERITRADE, EVOOQ, LEONTEQ, UBS, LUMA. Confirm
+     the actual product flag PUBLIC_DISTRIBUTION (0 private, 1 public);
+     preserve NULL, conflicting evidence and unmatched request joins.
+     Requestor/platform and hedge provider are different fields. In installed
+     R2, the activity chart also uses the six. The new all-originator activity
+     chart is local development for a future transfer. Desk totals retain
+     the six in both versions. A product created or initially fixing on the
+     day can appear in activity without an eligible trade.
+  5. If the office uses custom SQL, the approved source owner should compare
+     it with the contracts at the top of coupon_lab/daily_source.py and
+     coupon_lab/daily_voice.py in the installed app. Request aliases include
+     RFQ_ID, REQUEST_CREATED_AT, FLOW_PROFILE, PRODUCT_ID, PUBLIC_DISTRIBUTION
+     and PRODUCT_ORIGINATOR. Keep the outer product join. Trade aliases also
+     supply PRODUCT_STATE, INITIAL_FIXING, PRODUCT_TYPE, AMOUNT, CURRENCY,
+     UNDERLYINGS and PLATFORM as defined in the trade contract. In the keyed
+     voice product override keep __VOICE_PRODUCT_IDS__ once; return requested
+     products across dates/states so earlier subscriptions can be resolved.
+     Verify the actual Manual/profile mapping before marking profile_confirmed.
+     Avoid replacing missing flags with constants, matching on similar terms,
+     or dropping unresolved products simply to produce a number.
+
+CHF, PnL and economics — only after the population is understood
+
+  * eFlow CHF volume needs a usable CHF amount for every eligible eFlow
+    trade. Verify native amount/currency and the reviewed reference selected
+    by references.fx. Daily uses the latest available CHF_per_unit per
+    currency on or before the selected month. CHF uses identity. Check one
+    non-CHF calculation and FX month internally. The million threshold is
+    for the large-trade list in native currency; it does not define totals.
+  * Estimated issuance PnL can use a reviewed native PnL via pnl_expression,
+    or annual margin × ticket size × lifetime in years, then conversion to
+    CHF. Reconcile sign, unit and lifetime against the Activity Monitor; if
+    tenor is in months, use the reviewed equivalent of months / 12. Configure
+    daily_reporting.source.margin_expression, margin_scale and
+    lifetime_years_expression as appropriate. Annual decimal 0.02 = 2% uses
+    scale "1"; raw annual percentage points 2 = 2% uses "0.01". Match the
+    underlying field, not its appearance in Excel. Generic settings leave
+    unconfirmed financial expressions empty/NULL.
+  * For distribution fee use the separate distribution_fee_pa_expression
+    and distribution_fee_pa_scale only with a confirmed annual fee. Confirm
+    component, sign, TOTAL versus annual treatment and joins internally.
+    A fee or FX gap alone does not explain six missing headline counts and
+    values. Partial economics can show a measured subtotal while the headline
+    withholds an incomplete amount. Check observation counts for each rate.
+  * A confirmed quiet day can show zero. An unknown count, a zero denominator
+    for an average, and absent history mean different things. YTD uses
+    compatible captures, includes the selected day once, and shows contributing
+    days. An empty TEST store has no prior history. Trends require comparable
+    dates; the historical median requires at least five. Keep reconstructed
+    readings identifiable. Do not manufacture zeros or backfill later reads
+    as original closes.
+
+A5. ACCEPT THE MORNING CALL AND SET UP TUESDAY
+
+  [ ] Same Zurich day, desk scope and cutoff in the app and desk control.
+  [ ] Compare all six: eFlow RFQs, trades, CHF volume, estimated issuance
+      PnL; structuring voice RFQs and trades (verify the source label).
+      Reconcile one voice issuance and one CHF/PnL calculation internally.
+      Mark each agreed / discrepancy / unavailable with its reason.
+  [ ] Try a comment, a manual entry and a reopen in TEST. A subscription
+      won on commitment day can link to its Voiceflow pricing request ID.
+      An eligible subscription issuance counts once on initial fixing.
+      Link an exceptional manual issuance to its known source or confirm
+      absence only after checking internally. Pre-hedges are a separate list.
+  [ ] When TEST agrees, retain the current office settings and a recoverable
+      reporting-store backup. Copy only the accepted reader/financial
+      mappings to the actual office settings using the approved change
+      process. Keep the team's intended reporting store and existing manual
+      history. Do not promote the empty/fictitious TEST store. Restart the
+      local app, check the real file/date and repeat the dated preview with
+      --settings settings.json (or the actual office filename). Verify its
+      status and the same-scope control before using the new figures.
+  [ ] Monday near the agreed close, select Today in the accepted office
+      session, verify date, scope, source read and KPI coverage, then use
+      Save day snapshot. First capture reads the sources again; allow for
+      a change since preview. “Snapshot available” can also mean one already
+      exists. Tuesday 8 December, open Monday as a historical date, confirm
+      Saved, the source-read and save times, the desk comment and the six
+      reconciled figures. Reopening Today on Monday normally reads live;
+      it is not a verification of the frozen close. R2 installs no overnight
+      job. A TEST capture does not populate the team's real store.
+  [ ] Before shared use, a colleague on the second PC reopens the same saved
+      day and comment and tests stale edits in TEST. If production checks
+      fail, close the new session and revert the settings to the working
+      copy. Preserve any real edits made since a backup. Use the established
+      desk report for unresolved figures.
+
+Record the Daily result internally: saved / missing / reconstructed,
+successful read or first failing stage, first incomplete field and owner,
+then whether the six figures agree at the approved cutoff. For the monthly
+coverage problem, continue with changed_BEST_BUT_LOST.txt, section B1.
