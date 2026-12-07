@@ -1,0 +1,70 @@
+COUPON LAB | OFFICE FILE LIST
+
+coupon-lab-office-20261208-daily-best-r1
+Base: coupon-lab-office-full-20261202-r2
+
+41 replacements
+SCHEMA.md
+coupon_lab/competitiveness.py
+coupon_lab/daily.py
+coupon_lab/daily_economics.py
+coupon_lab/daily_source.py
+coupon_lab/daily_store.py
+coupon_lab/daily_voice.py
+coupon_lab/demo.py
+coupon_lab/evidence.py
+coupon_lab/ui/app.py
+coupon_lab/ui/assets/best-lost.css
+coupon_lab/ui/assets/best-lost.js
+coupon_lab/ui/assets/daily-reporting.css
+coupon_lab/ui/best_lost.py
+coupon_lab/ui/best_lost_data.py
+coupon_lab/ui/daily_board.py
+coupon_lab/ui/daily_reporting.py
+coupon_lab/ui/views.py
+docs/05_VIEW_CATALOG.txt
+docs/09_OPEN_QUESTIONS.txt
+docs/10_SOURCE_REFERENCE.txt
+docs/11_REFERENCE_EDITING.txt
+docs/37_DAILY_REPORTING_PILOT.txt
+reference/analytical_schema.json
+reference/office_source_contracts.json
+run_coupon_lab.py
+tests/test_best_lost_view.py
+tests/test_competitiveness.py
+tests/test_daily_activity_controls.py
+tests/test_daily_desk_metrics.py
+tests/test_daily_economic_source.py
+tests/test_daily_economics.py
+tests/test_daily_service.py
+tests/test_daily_source.py
+tests/test_daily_store.py
+tests/test_daily_ui.py
+tests/test_daily_voice.py
+tests/test_daily_ytd.py
+tests/test_pipeline.py
+tests/test_reason_demo.py
+tests/test_ui.py
+
+14 new files
+coupon_lab/daily_close.py
+coupon_lab/daily_monitor.py
+coupon_lab/daily_originators.py
+coupon_lab/daily_product_terms.py
+tests/test_best_lost_partial.py
+tests/test_best_lost_ubs_status.py
+tests/test_best_lost_ubs_view.py
+tests/test_daily_close.py
+tests/test_daily_manual_requests.py
+tests/test_daily_monitor.py
+tests/test_daily_monitor_integration.py
+tests/test_daily_originators.py
+tests/test_daily_product_terms.py
+tests/test_ubs_revised.py
+
+1 generated delivery receipt
+RELEASE_MANIFEST.json
+
+UPDATE_MANIFEST.json is for the updater. It contains the exact hashes and
+accepted predecessor hashes for each target. It is not an app module.
+Paths are relative to the folder containing run_coupon_lab.py.

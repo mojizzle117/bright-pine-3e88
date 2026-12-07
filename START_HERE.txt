@@ -1,0 +1,152 @@
+COUPON LAB | OFFICE UPDATE FOR TUESDAY, 8 DECEMBER 2026
+From coupon-lab-office-full-20261202-r2 to coupon-lab-office-20261208-daily-best-r1
+
+This is one cumulative update for the local office app. It brings Daily
+Reporting, Best but lost and their supporting files to the December 7 working
+source. December 7's separate Transfer Agent handoff supplied instructions and
+a checker. You can go directly from December 2 full R2 to this release.
+Earlier December 8 Daily Reporting patches are optional predecessors.
+
+1. Get the update onto your work PC
+
+   Use the copy/paste route through your approved transfer channel. This
+   public handoff contains text files only. Create a NEW, empty folder.
+   Save the entire contents of UPDATE.py.txt and PART_001.txt through
+   PART_017.txt there as UTF-8 plain text, with those exact filenames.
+   On GitHub, open each file and choose Raw before selecting and copying
+   all its text. Do not copy line numbers, the page title or a code fence.
+   Use a plain-text editor and show filename extensions. Keep one file per
+   part; do not combine them. Keep START_HERE.txt and GPT51_MAINTENANCE.txt
+   as instructions. The Python command below runs UPDATE.py.txt directly.
+   The updater reconstructs the replacement archive automatically from the
+   17 parts and verifies its checksum. No separate ZIP download is needed.
+   FILES.txt lists every destination relative to the app root.
+
+2. Make a candidate and identify the active office settings
+
+   Close the app in the folder you plan to copy. Keep the existing working app
+   and its completed monthly run available for rollback. In File Explorer copy
+   the app folder to a NEW sibling folder named CouponLab_Dec08_TEST. Keeping
+   it beside the original preserves the meaning of common ../ relative paths.
+   Include local settings, connection code and reviewed references used by that
+   installation. Check any paths pointing inside the old app explicitly.
+   If a live SQLite database sits inside a folder being copied, coordinate a
+   consistent database backup first, as in docs/37_DAILY_REPORTING_PILOT.txt.
+   An app-folder copy alone does not back up stores or runs located elsewhere.
+
+   Use the normal approved Python environment in PowerShell. Go to the folder
+   containing UPDATE.py.txt. Set the candidate path and check it once.
+
+      $Trial = Read-Host "Full path to CouponLab_Dec08_TEST"
+      Test-Path -LiteralPath (Join-Path $Trial 'run_coupon_lab.py')
+      python --version
+      python UPDATE.py.txt --app "$Trial" --check
+
+   Expect True from Test-Path and Ready to apply (56 files on clean R2).
+   An earlier compatible Daily patch can reduce the number. The update touches
+   41 existing source, reference, guide or test files, adds 14 files, and
+   writes a new RELEASE_MANIFEST.json delivery receipt. It preserves the rest
+   of your installation, including the existing coupon_lab/storage.py.
+   It checks only delivery targets. Your privately configured settings.json,
+   office_connection.py, CSV mappings and launcher stay with your copy.
+
+3. Apply to the stopped candidate
+
+      python UPDATE.py.txt --app "$Trial" --apply
+      python UPDATE.py.txt --app "$Trial" --check
+
+   Expect Applied and then Already applied. If you see Conflict, follow step 6.
+   If you see a missing part or a checksum error, recopy the named part or the
+   package, then repeat --check. Do not launch a partially updated copy after
+   a power loss. Start again from a fresh copy of the original app.
+
+4. Test the two views at work
+
+   From the candidate, run the normal synthetic self-test first.
+
+      Set-Location -LiteralPath $Trial
+      python run_coupon_lab.py selftest
+
+   Expect a nonzero test count and zero failures/errors. Check the reason for
+   any skip. Use your existing approved environment (office Dash 4.4.1).
+   Selftest does not require an office SLD read.
+
+   Set up TEST settings for real-input testing. If a verified settings.TEST.json
+   already exists, check it. Otherwise copy your active office settings into
+   settings.TEST.json beside run_coupon_lab.py. In this TEST file set:
+      output_folder          a NEW, separate monthly output folder
+      daily_reporting.store  a TEST SQLite file, or a consistent backup of it
+      daily_reporting.auto_close  false
+   Keep the approved read-only pricing source, references, query overrides and
+   connection settings. Relative paths resolve from the selected settings file.
+   A clean TEST store has no saved days or manual history. Use a consistent
+   copy if you want to test either one. Check that a path is the test path
+   before starting the dashboard or saving a day.
+
+   Best but lost uses monthly platform feedback. For a new calculation from
+   the approved internal sources, use the same settings on each command.
+
+      python run_coupon_lab.py check --settings settings.TEST.json
+      python run_coupon_lab.py prepare --settings settings.TEST.json
+      $Run = Read-Host "Completed run folder printed by prepare"
+      python run_coupon_lab.py reconcile --settings settings.TEST.json --run "$Run"
+
+   Daily Reporting uses its own day reader. A preview reads the selected day
+   without saving a close. Monday 7 December is the example date below.
+
+      python run_coupon_lab.py daily-capture --settings settings.TEST.json --date 2026-12-07 --preview
+      python run_coupon_lab.py start --settings settings.TEST.json --run "$Run"
+
+   In Best but lost, pick UBS, one month, and RFQs. Inspect one Traded Away
+   case with both feedback levels. For Strike, a lower quote is better. For
+   Barrier, check like-for-like filled pairs. Select Strike and confirm missed
+   strike requests still contribute to the all-requests denominator. Compare
+   one Deritrade case too. The coverage card counts comparable firm quotes.
+   Coverage can stay below 100%. Check a missing reason against its inputs.
+
+   In Daily Reporting select 7 December. For a past day with no saved close,
+   click Refresh for the historical source preview. An existing capture opens
+   using its saved evidence. Compare the six morning-call KPIs to the internal
+   sources. Check a request on creation day and an eligible product on initial
+   fixing day. A subscription commitment can appear earlier. Check it enters
+   trade count, volume and PnL once on fixing. Review one available subtotal
+   alongside its coverage flag. If PnL alone is missing, check the approved
+   Activity Monitor mapping in docs/37_DAILY_REPORTING_PILOT.txt. A failed
+   read or a KPI with no usable evidence can still show Unavailable.
+
+5. Use it for the team or roll back
+
+   Once both views reconcile internally, close the TEST server. Choose this
+   version as the office app, confirm the approved normal settings and store
+   paths, and run check/prepare/reconcile with the normal settings if you
+   need a fresh monthly report for that profile. Use the usual local launcher
+   from the chosen folder. Update any shortcut still pointing to the old app.
+   Update PCs sharing a reporting store before they capture the broader desk
+   population. The enabled 18:30 Zurich close needs an awake, running app.
+   To roll back, close the candidate and use the prior folder/shortcut,
+   settings and matching prior monthly run. Preserve manual entries made
+   after cutover. Coordinate any store restore separately with its owner.
+
+6. If the office has a customized target file
+
+   --check lists the conflicting relative filenames. The updater stops before
+   replacing any of them. A changed coupon_lab/ui/app.py is a common example.
+   You can inspect the full incoming files even without an original copy of
+   the customized file. In the update folder, run:
+
+      python UPDATE.py.txt --extract ".\incoming_dec08"
+
+   Compare only the listed conflicts side by side with the candidate files.
+   Preserve the original app and make a separate copy of each local edit.
+   If the incoming version is the version you want, copy that named file
+   from incoming_dec08 into the same relative location in the candidate.
+   Repeat --check and --apply for the remaining files. If you need the local
+   change, reapply it to the updated candidate after installation and test
+   the affected route. Such a file becomes a documented office variation
+   and a later --check will flag it. Ask the office GPT assistant to help
+   compare the exact function using GPT51_MAINTENANCE.txt. Do not bulk-copy
+   the archive over your running installation or regenerate private settings.
+
+For later edits paste GPT51_MAINTENANCE.txt into the approved office GPT‑5.1
+chat. FILES.txt is the install inventory. The full replacement files and
+their expected hashes are available via --extract using the numbered parts.

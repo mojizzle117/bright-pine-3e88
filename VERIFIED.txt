@@ -1,0 +1,35 @@
+Coupon Lab | December 8 combined office transfer | local verification
+
+Delivery        coupon-lab-office-20261208-daily-best-r1
+Starting app    coupon-lab-office-full-20261202-r2
+App version     coupon-lab-office-0.10.0-domino.1
+Starting ZIP    18fde9a695145c63ed4d3cb161087861f832315e19dded95a05148a83fa25e29
+Replacement ZIP 512c87dc6e6dd847c1ed382a6c599b98e6950834704bb378fcf38c5d375fcd68
+
+The Transfer Agent's December 7 handoff contained office instructions and a
+checker. The most recent reported installed full app is the December 2 R2.
+
+Synthetic software verification on macOS using the project Python 3.12
+* Compared the frozen 262-file R2 archive to the approved current release
+  inventory. Preserved the prior OFFICE_GUIDE.md. The new release receipt
+  records 275 managed files, including that historical guide.
+* Checked 41 replacements, 14 additions and a generated release receipt.
+  Verified exact file contents across clean R2 and six prior overlay states:
+  the individual Daily, Monitor PnL, Desk and Trade Table updates, plus
+  Daily + Monitor and Monitor + Daily. Original non-target files survived.
+* The plain ZIP and 17 copy/pasted text parts installed identical bytes.
+  Tested UTF-8 BOM and CRLF on Windows-style copied parts and updater.
+  Running --apply twice and then --check yielded Already applied.
+* Modified office settings and an unrelated file survived. A conflicting
+  target and a damaged or missing part each stopped before any file changed.
+  An injected write failure during the second replacement restored the first.
+* Ran the app selftest on the exact target reconstructed from R2 and the
+  frozen full replacement files. All 1,111 synthetic checks passed, including
+  two localhost desktop checks run separately to allow loopback connections.
+  The 16 additional clean-release checks and the office app schema-reference
+  consistency check passed.
+* The receipt describes a clean release. Privately customized office files
+  can legitimately differ. Locally merged variations need their own test.
+
+Office execution of this update, comparison against the real monthly feedback,
+the fixing-day counts and the Activity Monitor economics await internal checks.

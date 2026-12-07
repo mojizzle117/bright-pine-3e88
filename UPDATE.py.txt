@@ -1,0 +1,290 @@
+"""Verify and apply the Coupon Lab release to a stopped candidate copy. Standard library only."""
+import argparse
+import base64
+import binascii
+import hashlib
+import io
+import json
+import lzma
+import os
+from pathlib import Path, PureWindowsPath
+import re
+import shutil
+import stat
+import sys
+import tempfile
+import zipfile
+
+ZIP_SHA256 = "512c87dc6e6dd847c1ed382a6c599b98e6950834704bb378fcf38c5d375fcd68"
+PART_COUNT = int("17")
+MANIFEST = "UPDATE_MANIFEST.json"
+HEX = re.compile("[0-9a-f]{64}")
+
+
+class UpdateError(Exception):
+    """Safe operator-facing error; no office file contents or private path."""
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def text_hash(data):
+    text = data.decode("utf-8-sig")
+    if "\x00" in text:
+        raise UnicodeError("Non-text file")
+    return digest(text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8"))
+
+
+def package_bytes(use_parts):
+    folder = Path(__file__).resolve().parent
+    archive = folder / "REPLACEMENTS.zip"
+    if not use_parts and archive.is_file():
+        data = archive.read_bytes()
+    else:
+        pieces = []
+        expected = {f"PART_{i:03}.txt" for i in range(1, PART_COUNT + 1)}
+        if any(p.name not in expected for p in folder.glob("PART_*.txt")):
+            raise UpdateError("Unexpected numbered part. Use a folder containing only parts from this update.")
+        for name in sorted(expected):
+            path = folder / name
+            if not path.is_file():
+                raise UpdateError("Missing " + name + ". Copy all numbered TXT parts from the same release.")
+            pieces.append("".join(path.read_text(encoding="utf-8-sig").split()))
+        try:
+            data = lzma.decompress(base64.b64decode("".join(pieces), validate=True))
+        except (ValueError, EOFError, binascii.Error, lzma.LZMAError):
+            raise UpdateError("Damaged numbered parts. Recopy the text from the same release.") from None
+    if digest(data) != ZIP_SHA256:
+        raise UpdateError("Package checksum mismatch. Recopy REPLACEMENTS.zip or every numbered part.")
+    return data
+
+
+INVALID_NAME_CHARS = re.compile(r'[<>:"|?*\\\x00-\x1f]')
+
+
+def validate_name(name):
+    parts = name.split("/")
+    if (not name or INVALID_NAME_CHARS.search(name)
+            or any(not item or item in (".", "..") or item.endswith((" ", "."))
+                   or PureWindowsPath(item).is_reserved() for item in parts)):
+        raise UpdateError("Package contains an unsafe filename.")
+
+
+def read_package(use_parts):
+    with zipfile.ZipFile(io.BytesIO(package_bytes(use_parts))) as archive:
+        names = archive.namelist()
+        if len(names) != len({n.casefold() for n in names}) or MANIFEST not in names:
+            raise UpdateError("Package file list is inconsistent.")
+        folded = {name.casefold() for name in names}
+        for name in names:
+            validate_name(name)
+            if any(parent.as_posix().casefold() in folded for parent in Path(name).parents):
+                raise UpdateError("Package file blocks the path to another file.")
+            info = archive.getinfo(name)
+            mode = (info.external_attr >> 16) & 0xffff
+            if info.is_dir() or stat.S_IFMT(mode) not in (0, stat.S_IFREG):
+                raise UpdateError("Package contains an unsupported member.")
+        manifest_bytes = archive.read(MANIFEST)
+        manifest = json.loads(manifest_bytes.decode("utf-8-sig"))
+        files = manifest["files"]
+        if (not isinstance(files, dict) or set(names) != set(files) | {MANIFEST}
+                or MANIFEST in files or "RELEASE_MANIFEST.json" not in files
+                or not isinstance(manifest["delivery"], str) or not manifest["delivery"]
+                or not isinstance(manifest["base_delivery"], str) or not manifest["base_delivery"]):
+            raise UpdateError("Package manifest does not match the replacement list.")
+        contents = {}
+        for name, record in files.items():
+            data = archive.read(name)
+            allowed = record["allowed"]
+            if (digest(data) != record["sha256"] or not isinstance(allowed, list) or not allowed
+                    or any(a != "absent" and not HEX.fullmatch(a) for a in allowed)):
+                raise UpdateError("Invalid file record for " + name + ".")
+            contents[name] = (data, text_hash(data), set(allowed))
+    return manifest, manifest_bytes, contents
+
+
+def checked_path(path):
+    """Reject symbolic links, junctions and other reparse points, including parents."""
+    try:
+        state = path.lstat()
+    except FileNotFoundError:
+        return None
+    if (stat.S_ISLNK(state.st_mode)
+            or getattr(state, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)):
+        raise UpdateError("A selected path is a link or reparse point. Use the physical app or inspection folder.")
+    return state
+
+
+def folder_path(value, create=False):
+    root = Path(os.path.abspath(value))
+    for parent in [*reversed(root.parents), root]:
+        state = checked_path(parent)
+        if state is None:
+            if create:
+                parent.mkdir()
+            else:
+                raise UpdateError("App folder does not exist. Select the folder containing run_coupon_lab.py.")
+        elif not stat.S_ISDIR(state.st_mode):
+            raise UpdateError("Select a regular directory.")
+    return root
+
+
+def target(root, name):
+    path = root / name
+    for parent in reversed(path.parents):
+        if parent == root or root in parent.parents:
+            state = checked_path(parent)
+            if state is not None and not stat.S_ISDIR(state.st_mode):
+                raise UpdateError("Invalid parent directory for " + name + ".")
+    state = checked_path(path)
+    if state is not None and not stat.S_ISREG(state.st_mode):
+        raise UpdateError("Expected a regular file for " + name + ".")
+    return path, state
+
+
+def inspect(root, contents):
+    changes, conflicts = [], []
+    for name, (_, final, allowed) in contents.items():
+        path, state = target(root, name)
+        try:
+            old = text_hash(path.read_bytes()) if state is not None else "absent"
+        except UnicodeError:
+            old = "unrecognized"
+        if old == final:
+            continue
+        if old not in allowed:
+            conflicts.append(name)
+        else:
+            changes.append(name)
+    if conflicts:
+        for name in sorted(conflicts):
+            print("Conflict: " + name)
+        raise UpdateError("Unexpected local version(s). Compare these files on the candidate copy before retrying.")
+    return changes
+
+
+def extract(root, manifest_bytes, contents):
+    if any(root.iterdir()):
+        raise UpdateError("For --extract, select a new or empty folder.")
+    for name in [*contents, MANIFEST]:
+        path, _ = target(root, name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(manifest_bytes if name == MANIFEST else contents[name][0])
+    print(f"Extracted {len(contents)} replacement files and {MANIFEST}.")
+
+
+def replace_files(root, contents):
+    changes = inspect(root, contents)
+    if not changes:
+        print("Already applied.")
+        return
+    lock = root / ".couponlab-update.lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        raise UpdateError("Another update or an interrupted update holds .couponlab-update.lock. Stop and review the candidate copy.") from None
+    work = None
+    replaced, created = [], []
+    preserve = False
+    try:
+        changes = inspect(root, contents)
+        if not changes:
+            print("Already applied.")
+            return
+        work = Path(tempfile.mkdtemp(prefix=".couponlab-stage-", dir=root))
+        originals = {}
+        for name in changes:
+            path, state = target(root, name)
+            data = path.read_bytes() if state is not None else None
+            if (text_hash(data) if data is not None else "absent") not in contents[name][2]:
+                raise UpdateError("File changed during staging: " + name)
+            originals[name] = digest(data) if data is not None else None
+            staged = work / "after" / name
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(contents[name][0])
+            if state is not None:
+                backup = work / "before" / name
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                backup.write_bytes(data)
+                for file in (backup, staged):
+                    file.chmod(stat.S_IMODE(state.st_mode))
+        for name in changes:
+            path, state = target(root, name)
+            if (digest(path.read_bytes()) if state is not None else None) != originals[name]:
+                raise UpdateError("File changed before replacement: " + name)
+            for parent in reversed(path.parents):
+                if root in parent.parents and checked_path(parent) is None:
+                    parent.mkdir()
+                    created.append(parent)
+            os.replace(work / "after" / name, path)
+            replaced.append(name)
+        if inspect(root, contents):
+            raise UpdateError("Final check found an incomplete update.")
+        print(f"Applied {len(replaced)} replacement files.")
+    except BaseException:
+        failed = False
+        for name in reversed(replaced):
+            try:
+                path, state = target(root, name)
+                if state is None or digest(path.read_bytes()) != digest(contents[name][0]):
+                    raise OSError()
+                backup = work / "before" / name
+                if backup.is_file():
+                    os.replace(backup, path)
+                else:
+                    path.unlink()
+            except (OSError, UpdateError):
+                failed = True
+        for parent in reversed(created):
+            try:
+                parent.rmdir()
+            except OSError:
+                pass
+        if failed:
+            preserve = True
+            print("Rollback incomplete. Keep the candidate and its " + work.name + " staging folder for internal recovery.")
+        elif replaced:
+            print("Restored the previous candidate files.")
+        raise
+    finally:
+        if work is not None and not preserve:
+            shutil.rmtree(work)
+        if not preserve:
+            lock.rmdir()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app", type=Path, help="candidate app folder containing run_coupon_lab.py")
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--check", action="store_true", help="check package and candidate without changes")
+    modes.add_argument("--apply", action="store_true", help="apply checked replacements on the candidate copy")
+    modes.add_argument("--extract", type=Path, help="inspect the full replacement files in a new or empty folder")
+    parser.add_argument("--parts", action="store_true", help="always reconstruct from adjacent PART_001.txt onward")
+    args = parser.parse_args()
+    if (args.extract is None) != (args.app is not None):
+        parser.error("use --app with --check or --apply, or use --extract FOLDER on its own")
+    manifest, manifest_bytes, contents = read_package(args.parts)
+    print(manifest["base_delivery"] + " -> " + manifest["delivery"])
+    if args.extract is not None:
+        extract(folder_path(args.extract, create=True), manifest_bytes, contents)
+        return
+    root = folder_path(args.app)
+    if target(root, "run_coupon_lab.py")[1] is None:
+        raise UpdateError("Choose the installed app folder containing run_coupon_lab.py.")
+    if args.check:
+        changes = inspect(root, contents)
+        print(f"Ready to apply: {len(changes)} replacement files." if changes else "Already applied.")
+    else:
+        replace_files(root, contents)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except UpdateError as error:
+        sys.exit(str(error))
+    except (OSError, ValueError, UnicodeError, KeyError, TypeError, zipfile.BadZipFile):
+        sys.exit("Update did not finish. Check file access, package completeness and available disk space.")
