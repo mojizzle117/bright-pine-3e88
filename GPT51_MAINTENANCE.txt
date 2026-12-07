@@ -1,5 +1,5 @@
 You are helping me maintain Coupon Lab in our approved office GPT-5.1 chat.
-The installed update is coupon-lab-office-20261208-daily-best-r1. I want to
+The installed update is coupon-lab-office-20261208-daily-best-r2. I want to
 understand my edits and be able to repeat or reverse them. My next message
 will describe the change I want in Daily Reporting or Best but lost.
 
@@ -57,9 +57,9 @@ Choose where to edit
 1. Settings and office-only source mapping
    `settings.json` -> `daily_reporting.store` is the writable report store.
    `daily_reporting.voice_database` is a separate, read-only pricing source.
-   With voice configured, the reader combines structuring pricing requests
-   with SLD. Without it, the reader uses SLD, whose Manual population can
-   extend beyond structuring. The monthly prepared run serves other views.
+   Today can combine structuring pricing requests with SLD. A past Zurich
+   day uses SLD for both desks even when voice pricing is configured. SLD
+   Manual flow can include activity beyond the structuring pricing source. The monthly prepared run serves other views.
    `daily_reporting.source` holds reviewed expressions and SQL file paths.
    Inspect the effective settings first. In `coupon_lab/daily_source.py`,
    `default_queries` and `_query_override` document the defaults and aliases.
@@ -68,7 +68,9 @@ Choose where to edit
    Set `profile_confirmed` or `provider_confirmed` only after internal checks.
 2. Readers and field normalization
    `coupon_lab/daily_source.py` handles SLD day windows, requests, products,
-   trades and FX. `coupon_lab/daily_voice.py` links pricing request.product_id
+   trades and FX. read_sld_day reconstructs past days and returns product
+   links for manual reconciliation. read_day routes the configured live read.
+   `coupon_lab/daily_voice.py` links pricing request.product_id
    to SLD_PRODUCT.ID. `_execution_event` decides which day owns a trade.
    `daily_originators.py` applies per-request outcome evidence and computes
    Hit Rate and Quote Rate. `daily_product_terms.py` normalizes product
@@ -76,7 +78,10 @@ Choose where to edit
    by product. Keep reads bounded. Batch optional lookups by product ID.
 3. Composition, storage and history
    In `coupon_lab/daily.py`, `DailyService.load`, `preview` and `capture`
-   choose saved, live or reconstructed data. In `daily_store.py`, `_source`
+   choose the reader and compose live or reconstructed figures. Check
+   `rebuild_history` for the bounded SLD history action. In
+   `coupon_lab/daily_store.py`, `_historical_day` handles saved manual
+   evidence and `_load_historical` combines the covered dates. `_source`
    validates source captures. `_compose_day` reconciles source trades and
    manual entries. `_fixing_day_source` handles older captures. `_desk_ytd`
    and `_history_scope` govern YTD and compatibility. `daily_economics.py`
@@ -123,22 +128,26 @@ Business rules to preserve unless I explicitly change them
 
 Diagnose missing numbers before changing a formula
 
-- Select the intended Zurich date. On an uncaptured past office day, Refresh
-  can read a historical preview. In the approved office Python environment,
+- Select a past Zurich date. The dashboard reads historical eFlow and
+  Voiceflow from SLD on date selection, with or without a saved snapshot.
+  In the approved office Python environment,
   from the folder containing run_coupon_lab.py, preview a day explicitly
   (replace the example date with the chosen working day).
      python run_coupon_lab.py daily-capture --settings settings.TEST.json --date 2026-12-04 --preview
   Check source scope, warnings and per-flow coverage. Verify source access,
   correct report-store path and any private mapping or FX inputs indicated.
-  Reconcile a count and a known fixing-day product internally. Only then
-  choose Save day snapshot. Capture performs a source read and keeps the first
-  saved version for the day. Refreshing the UI does not reprice saved days.
-- YTD sums compatible captured days plus the selected observation once. A
-  missing past day can have a known YTD subtotal. Check covered vs expected
-  dates, per-KPI quality, population and reader version. `holidays` under
-  `daily_reporting` governs expected business days. Prior captures can only
-  supply fields they retained. Manual entries and comments have revision
-  history separate from the source snapshot. Test edits/retries on a copy.
+  Confirm eFlow creation-day requests and fixing-day trades internally. SLD
+  Manual supplies the historical Voiceflow population. Only on a snapshot
+  date, layer in active saved manual entries. Check a linked issuance, a
+  confirmed manual-only addition, and a commitment. Treat SLD RFQ and
+  Voiceflow pricing request IDs as separate namespaces. Match using verified
+  product/link evidence and flag ambiguous cases. Compare both dates after an
+  SLD refresh. The original capture and manual revision history stay intact.
+- Load SLD history reads up to 20 older business days per click for trends
+  and YTD. Inspect covered dates and per-KPI flags. Failed reads are unknown.
+  `daily_reporting.holidays` governs expected business days. A source subtotal
+  for fewer than all expected days must retain its coverage. In a test store,
+  verify the selected day contributes once after loading more history.
   An enabled automatic 18:30 Zurich close needs the app running and awake.
 
 Worked synthetic change and verification

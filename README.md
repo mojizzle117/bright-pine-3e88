@@ -1,12 +1,12 @@
-# Coupon Lab — December 8 cumulative update
+# Coupon Lab — December 8 cumulative update r2
 
-Update `coupon-lab-office-full-20261202-r2` to
-`coupon-lab-office-20261208-daily-best-r1` for Daily Reporting and Best but lost.
-You can update directly from December 2 full R2; intermediate patches are unnecessary.
+Update directly from `coupon-lab-office-full-20261202-r2` or the previous
+`coupon-lab-office-20261208-daily-best-r1` to
+`coupon-lab-office-20261208-daily-best-r2` for Daily Reporting and Best but lost.
+Earlier December 8 Daily Reporting patches are also supported.
 
-Start with [START_HERE.txt](START_HERE.txt). It explains the candidate copy,
-installation, internal checks and rollback. This repository contains the text
-copy/paste route. All files are small enough to open individually on GitHub.
+Start with [START_HERE.txt](START_HERE.txt) for the candidate copy, installation,
+internal checks and rollback. This repository contains the text copy/paste route.
 
 1. Create one **new, empty transfer folder**, separate from your app folder.
 2. Open each file below. Click **Raw**, select all its text and copy it.
@@ -29,12 +29,29 @@ copy/paste route. All files are small enough to open individually on GitHub.
 The updater checks for missing parts and verifies the reconstructed archive
 automatically. No separate ZIP download or manual checksum calculation is needed.
 
+Past dates now read both eFlow and Voiceflow from SLD. A saved day adds its active
+saved manual records. Load SLD history adds up to 20 earlier business days per
+click for the session's trends and YTD. From combined r1, this historical change
+requires no fresh monthly preparation; follow the guide for the December 2 path.
+
+`Manual` is a flow profile: by default, Voiceflow uses products whose
+`SLD_PRODUCT.USER_PROFILE_NAME` equals `Manual`. Product originator is read
+separately from `SLD_PRODUCT.ORIGINATOR`. A manual entry is something you or a
+colleague type into Daily Reporting.
+
+Historical trade coverage needs internal review. The default query selects
+products with `INITIAL_FIXING` in the selected day and a returned
+`SLD_PRODUCT.STATE` of `ACTIVE` or `ISSUING`. A product's current state may differ
+from its fixing-day state, so an older product that has since matured can be
+omitted. Read [TRADED_STATES_GUIDE.txt](TRADED_STATES_GUIDE.txt) when reviewing
+which product states should count as trades.
+
 Keep [FILES.txt](FILES.txt) for the install inventory and
 [GPT51_MAINTENANCE.txt](GPT51_MAINTENANCE.txt) for later edits with the approved
 GPT-5.1 assistant at work. [VERIFIED.txt](VERIFIED.txt) records the local synthetic
 checks; office reconciliation is still required. [SHA256SUMS.txt](SHA256SUMS.txt)
 covers this published text handoff.
 
-This update preserves `coupon_lab/storage.py`, private settings, connection code
-and local mappings. If a file being replaced has a local edit, the updater names
-the conflict and stops before writing; follow step 6 of the guide.
+If a file being replaced has a local edit, the updater names the conflict and
+stops before writing; follow step 6 of the guide. Private settings, connection
+configuration and local mappings stay with the candidate app copy.

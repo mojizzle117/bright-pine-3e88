@@ -1,6 +1,6 @@
 COUPON LAB | OFFICE FILE LIST
 
-coupon-lab-office-20261208-daily-best-r1
+coupon-lab-office-20261208-daily-best-r2
 Base: coupon-lab-office-full-20261202-r2
 
 41 replacements

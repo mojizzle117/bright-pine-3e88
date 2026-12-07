@@ -1,35 +1,23 @@
-Coupon Lab | December 8 combined office transfer | local verification
+Coupon Lab | December 8 cumulative update r2
 
-Delivery        coupon-lab-office-20261208-daily-best-r1
-Starting app    coupon-lab-office-full-20261202-r2
-App version     coupon-lab-office-0.10.0-domino.1
-Starting ZIP    18fde9a695145c63ed4d3cb161087861f832315e19dded95a05148a83fa25e29
-Replacement ZIP 512c87dc6e6dd847c1ed382a6c599b98e6950834704bb378fcf38c5d375fcd68
+Delivery              coupon-lab-office-20261208-daily-best-r2
+December 2 baseline   coupon-lab-office-full-20261202-r2
+Other direct baseline coupon-lab-office-20261208-daily-best-r1
+Replacement ZIP hash  5961ccd87b7a7cc3d201f870328678a4e5706be51b837f2674001924bb86b998
 
-The Transfer Agent's December 7 handoff contained office instructions and a
-checker. The most recent reported installed full app is the December 2 R2.
+The comparison used the published December 2 full R2 archive and the
+December 8 r1 payload hash from its published text updater. Both install
+routes produced the same 275-file clean release inventory and receipt.
+The updater checks 56 destination paths including the receipt.
 
-Synthetic software verification on macOS using the project Python 3.12
-* Compared the frozen 262-file R2 archive to the approved current release
-  inventory. Preserved the prior OFFICE_GUIDE.md. The new release receipt
-  records 275 managed files, including that historical guide.
-* Checked 41 replacements, 14 additions and a generated release receipt.
-  Verified exact file contents across clean R2 and six prior overlay states:
-  the individual Daily, Monitor PnL, Desk and Trade Table updates, plus
-  Daily + Monitor and Monitor + Daily. Original non-target files survived.
-* The plain ZIP and 17 copy/pasted text parts installed identical bytes.
-  Tested UTF-8 BOM and CRLF on Windows-style copied parts and updater.
-  Running --apply twice and then --check yielded Already applied.
-* Modified office settings and an unrelated file survived. A conflicting
-  target and a damaged or missing part each stopped before any file changed.
-  An injected write failure during the second replacement restored the first.
-* Ran the app selftest on the exact target reconstructed from R2 and the
-  frozen full replacement files. All 1,111 synthetic checks passed, including
-  two localhost desktop checks run separately to allow loopback connections.
-  The 16 additional clean-release checks and the office app schema-reference
-  consistency check passed.
-* The receipt describes a clean release. Privately customized office files
-  can legitimately differ. Locally merged variations need their own test.
-
-Office execution of this update, comparison against the real monthly feedback,
-the fixing-day counts and the Activity Monitor economics await internal checks.
+Verified on disposable synthetic copies, using macOS and Python 3.12.16:
+- Clean December 2 full R2, the previous December 8 combined r1 and six
+  previous combinations of Daily Reporting patches.
+- Original nontarget file hashes, repeat check/apply and customized settings.
+- 17 text parts with UTF-8 BOM and CRLF line endings, a missing part and a
+  damaged part. Invalid inputs changed no target.
+- Local edits to a delivery target were detected before applying a change.
+  An injected error on the second file restored the first and cleaned staging.
+- 323 Daily Reporting tests passed on the installed candidate and the
+  office app schema-reference check passed. Source connections used fictional
+  fixtures. Windows office execution and business reconciliation are pending.

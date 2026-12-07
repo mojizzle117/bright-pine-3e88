@@ -1,0 +1,282 @@
+COUPON LAB | WHICH PRODUCT STATES COUNT AS TRADED?
+Guide for coupon-lab-office-20261208-daily-best-r2
+Prepared 7 December 2026. Applies to Daily Reporting.
+
+START HERE
+
+The supplied r2 code accepts the exact SLD product states ACTIVE and ISSUING.
+This transfer does not automatically add CLOSED or any other later state.
+The exact later-state names and what they mean still need confirmation at work.
+
+A product that traded in the past may now have a later lifecycle state.
+The default query reads its CURRENT state, even for an old report date.
+It can therefore omit that earlier trade. Adding the correct later states
+can recover it, while the product still counts on its INITIAL_FIXING date.
+This is a reconstruction from current source data, not a historical state log.
+
+There are four matching code checks in three Python files. Changing only
+the SQL or only one Python list is incomplete. This guide walks through all
+four, plus any private query overrides. It does not change monthly feedback
+statuses in Best but lost or the first four monthly analysis views.
+
+1. FIND THE REAL PRODUCT STATES AT WORK
+
+Ask the source owner or your approved office GPT assistant to help inspect
+SLD_PRODUCT.STATE inside the approved office environment. For each candidate,
+write an INTERNAL mapping note containing:
+
+  exact state text | does it prove an actual issuance? | include? | reason
+
+Check a known previously issued product that is now in a later state against
+its original issuance record and initial-fixing date. Check a product that
+never issued as a counterexample. A state name alone is not enough evidence:
+for example, a label resembling "closed" could describe more than one outcome.
+If one state mixes issued and unissued products, this simple state-list edit
+is insufficient. Ask the office assistant to design a reviewed execution-
+evidence rule; do not include that whole state just to raise the totals.
+
+Use exact capitalization and whitespace. The Python checks compare the
+returned value directly; CLOSED, Closed and CLOSED with a trailing blank
+are different values. Do not normalize values in only one part of the code.
+If normalization is needed, have the office assistant update and test both
+the trade rows and product-activity rows consistently.
+
+Keep product IDs, records, actual results, private SELECTs and connection
+details at work. No record or private query needs to be uploaded to GitHub.
+
+Different fields mean different things:
+  SLD_PRODUCT.STATE          product lifecycle; this guide's subject
+  SLD_QUOTE_REQUEST.STATE    request/order outcome; a separate rule
+  USER_PROFILE_NAME=Manual  default Voiceflow classification, not an originator
+  SLD_PRODUCT.ORIGINATOR    the product's originator
+  a typed manual entry      a desk entry saved in Daily Reporting
+
+2. MAKE A SAFE WORKING COPY AND INSTALL R2 FIRST
+
+Follow START_HERE.txt through the update on a stopped candidate copy. Keep
+the old working folder and matching monthly run. Back up the reporting
+SQLite store consistently; an app-folder copy may not include that store.
+Do not edit a running shared app or overwrite its live reporting database.
+
+Use the candidate's approved TEST settings and separate TEST store described
+in START_HERE.txt. Keep daily_reporting.auto_close false while testing.
+Do not apply the state edits to the transfer updater or the numbered parts.
+Edit the installed candidate's source files after the ordinary r2 update.
+
+3. UPDATE THE CENTRAL PYTHON STATE SET
+
+Open coupon_lab/daily_source.py in the installed candidate.
+Search for this exact line near the top:
+
+  TRADE_STATES = {"ACTIVE", "ISSUING"}
+
+Add only the exact later-state values approved in step 1. Retain ACTIVE and
+ISSUING unless the desk separately changes those already used rules.
+
+EXAMPLE ONLY: IF the source owner confirms that the exact value CLOSED
+always represents a previously issued product, the new line would be:
+
+  TRADE_STATES = {"ACTIVE", "ISSUING", "CLOSED"}
+
+Do not add CLOSED merely because this example uses it. If the approved value
+is different, use that exact value instead. Multiple confirmed values are
+separate quoted items, separated by commas.
+
+This set is also used by daily_voice.py and the product-activity processing.
+Do not make a second independent state list in daily_voice.py.
+
+4. UPDATE THE DEFAULT TRADE SELECT IN THE SAME FILE
+
+In coupon_lab/daily_source.py find def default_queries(cfg).
+Within trade_sql find:
+
+  AND p.STATE IN ('ACTIVE', 'ISSUING')
+
+For the SAME conditional CLOSED example, it would become:
+
+  AND p.STATE IN ('ACTIVE', 'ISSUING', 'CLOSED')
+
+Use exactly the same approved state values as the Python set. Preserve the
+surrounding SELECT and its closing triple quotes. Keep these date predicates:
+
+  p.INITIAL_FIXING >= :day_start AND p.INITIAL_FIXING < :day_end
+
+Do not replace initial fixing with product creation, request creation,
+closing date, maturity date or today's date. Do not broaden this to every
+state or to every state except a guessed cancellation list.
+
+The product-activity SELECT in _activity_rows reads a broader population
+and is filtered by the Python set later. Do not add an extra state predicate
+there: it could hide the observations used to resolve product eligibility.
+
+5. UPDATE THE PRODUCT TABLE'S EXECUTED-FIXING CHECK
+
+Open coupon_lab/daily_store.py. Search for def executed_fixing(row).
+The supplied function contains:
+
+  return row.get("fixing_on_day") is True and row.get("state") in ("ACTIVE", "ISSUING")
+
+For the SAME conditional CLOSED example, replace that return line with:
+
+  return row.get("fixing_on_day") is True and row.get("state") in ("ACTIVE", "ISSUING", "CLOSED")
+
+Use the same approved values as steps 3 and 4. Preserve the indentation.
+Keep fixing_on_day is True. This check is used for the executed-fixing
+product-table selection; leaving it unchanged can make the table disagree
+with the refreshed counts.
+
+6. UPDATE THE PRODUCT-BASED WIN EVIDENCE
+
+Open coupon_lab/daily_originators.py.
+In read_sld_evidence find the default_win SQL expression beginning:
+
+  default_win = f"""CASE WHEN p.STATE IN ('ACTIVE','ISSUING') AND NOT EXISTS
+
+For the SAME conditional CLOSED example, change ONLY the state list there:
+
+  default_win = f"""CASE WHEN p.STATE IN ('ACTIVE','ISSUING','CLOSED') AND NOT EXISTS
+
+Keep the NOT EXISTS subquery and all following code. It checks that the RFQ
+uniquely owns the product. The state evidence here helps classify an issuer
+win in the request-creation-day cohort. That is separate from recognizing
+trade count, issue size and issuance PnL on the initial-fixing day.
+
+Do not add product-state labels to REQUEST_STATE rules such as CONFIRMED or
+QUOTE_DONE_AWAY. Those belong to SLD_QUOTE_REQUEST, not SLD_PRODUCT.
+
+7. CHECK PRIVATE SETTINGS THAT CAN OVERRIDE THE DEFAULT SQL
+
+Open the settings file actually selected by your launcher or --settings.
+Inspect its daily_reporting.source section. The supplied app has NO
+trade_states JSON setting. Adding such a key will not configure these lists.
+
+Look for these existing optional keys:
+
+  trade_sql                 complete private replacement trade SELECT
+  trade_sql_file            file containing that replacement SELECT
+  request_won_expression    private replacement for the product-win CASE
+
+If trade_sql is set, update its product-state predicate to the same approved
+list. If trade_sql_file is set, open the file at that configured path and
+update it there. Relative query-file paths resolve from the settings folder.
+Choose one query override; supplying both is an error. If neither is set,
+the default query from step 4 is used.
+
+If request_won_expression is set, review its rule with the source owner.
+An existing product-state list must agree with the reviewed execution rule.
+If it uses a different confirmed execution event instead, preserve that
+approved meaning rather than blindly replacing the expression.
+
+Keep all SELECT aliases, day_start/day_end binds, public-distribution rules,
+identity checks, pricing/fee units and connection configuration intact.
+Changing the default SELECT alone cannot change a private override.
+
+Today's configured voice_database reader and office_connection.py may have
+additional PRIVATE state filters. In the Voiceflow configuration also review
+voice_product_sql / voice_product_sql_file if present. The generic Voiceflow
+product lookup deliberately does not filter out later states; a private
+replacement must not accidentally do so. An activity_monitor_sql_file can
+also omit the economic inputs for newly included products. Review its filter
+while preserving its bound marker, aliases and approved financial meaning.
+Historical r2 reads use SLD directly. Test today's live reader separately.
+Do not paste private implementations outside the approved office environment.
+
+8. UPDATE THE EXPLANATION TEXT AND RUN CHECKS
+
+In daily_source.py update the module explanation, the PRODUCT_STATE failure
+message in _calculate, and the trade_basis description to describe the reviewed
+state list. Update the ACTIVE/ISSUING empty-table text in ui/daily_reporting.py
+too. These labels do not control selection but must explain the result.
+Update the relevant state wording in docs/37_DAILY_REPORTING_PILOT.txt and
+your INTERNAL mapping/change note. Have the office assistant update the
+daily_product_activity explanatory note in reference/office_source_contracts.json
+if the reviewed local execution rule changes. Preserve actual observed source
+domains; a local inclusion rule must not invent database values. Regenerate
+the maintained reference from its definitions instead of editing generated
+SCHEMA.md or reference/analytical_schema.json by hand:
+
+  python -m coupon_lab.schema_reference
+  python -m coupon_lab.schema_reference --check
+
+Run the relevant schema tests with the app tests below. CSS state colors are
+optional styling; do not change selection rules merely to obtain a badge color.
+
+Open PowerShell in the candidate app folder. Run:
+
+  python -m py_compile coupon_lab/daily_source.py coupon_lab/daily_store.py coupon_lab/daily_originators.py
+  python -m unittest discover -s tests -p "test_daily*.py"
+  python run_coupon_lab.py selftest
+
+py_compile checks syntax; success usually prints nothing. The tests should
+finish with zero failures/errors. Review any skipped tests. These existing
+tests alone do not prove the newly added state meanings. Ask the office
+assistant to add a small synthetic regression for EACH new approved state:
+
+  - Included by the actual default or configured trade SELECT.
+  - Accepted by the Python trade validator and Voiceflow processing.
+  - Included once in the eligible product table on initial fixing.
+  - Count, volume and available PnL recognized once on that date.
+  - No second execution on creation day, later closing or maturity day.
+  - Earlier request-day win evidence consistent; ambiguous product links
+    remain unresolved, and the request denominator is unchanged.
+  - Unissued/excluded states and unknown public eligibility not promoted
+    into apparently confirmed trades.
+
+Use fictional records for software tests. Use a permitted real case only
+inside the office for business reconciliation. A missing PnL remains missing;
+adding a product state does not supply missing economic inputs.
+
+9. REFRESH AND RECONCILE BEFORE SWITCHING THE TEAM
+
+Restart the candidate server so Python reloads the edited files and clears
+its in-memory historical previews. Use the same approved TEST settings on
+every command. First run a read-only Daily preview for a known older fixing
+day, replacing the example date if needed:
+
+  python run_coupon_lab.py daily-capture --settings settings.TEST.json --date 2026-12-07 --preview
+
+Use START_HERE.txt to start the candidate with the matching monthly run.
+In Daily Reporting open that historical date and use Refresh. In r2, past
+dates read SLD again; saved manual contributions can still be included.
+Compare a later-state issued product and an unissued counterexample with
+the internal records. Check eFlow, Voiceflow, the eligible product table,
+request-day win evidence, CHF size, PnL and coverage. Count each linked
+manual/SLD trade once. Missing links and missing economics remain explicit.
+
+Load SLD history again after the restart for trend/YTD. Old saved captures
+are stored evidence; changing Python does not rewrite their saved contents.
+An old monthly prepared run is also not recalculated by a Daily preview.
+Preserve original captures, manual entries and comments. Do not delete the
+production store or bulk overwrite historical closes to make totals match.
+If saved records require restatement, agree a separate reviewed migration
+with the reporting-store owner and keep its backup and reconciliation.
+
+Once reconciled, use the candidate as described in START_HERE.txt. Apply the
+same reviewed edits/settings on every app installation sharing the store.
+Keep a dated INTERNAL note with the exact state list, reason, changed files,
+tests and acceptance. The shipped RELEASE_MANIFEST describes the unedited
+generic r2 payload. Do not forge it or the updater's allowed hashes to hide
+your local variation. A later updater --check may name these edited targets;
+use the guide's conflict/merge procedure while retaining your known edits.
+
+If a check fails, stop the candidate and return to the preserved original
+folder/settings/matching run. Keep the TEST store separate; coordinate any
+shared-store recovery with its owner.
+
+PROMPT TO PASTE INTO THE APPROVED OFFICE GPT-5.1 CHAT
+
+I installed coupon-lab-office-20261208-daily-best-r2 on a candidate copy.
+Help me implement the internally confirmed product states that prove an
+issuance, including later lifecycle states where appropriate. First ask me
+for the exact state values and their reviewed meanings. Do not infer a list
+from names such as CLOSED, and do not treat request states as product states.
+Inspect daily_source.py (TRADE_STATES, default_queries and _calculate),
+daily_store.py (executed_fixing), daily_originators.py (default_win),
+daily_voice.py consumers and any active daily_reporting.source trade_sql,
+trade_sql_file or request_won_expression override. Inspect private Voiceflow
+product queries and the Activity Monitor query internally too. Keep all four
+gates consistent without removing
+date, public-distribution, identity or deduplication guards. Add focused
+fictional regression tests and explain the resulting files and commands.
+Preserve manual entries, store backups and previous runs. Reconcile an
+older issued product and a never-issued counterexample before accepting.
