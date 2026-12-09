@@ -1,281 +1,60 @@
-You are helping me maintain Coupon Lab in our approved office GPT-5.1 chat.
-The installed update is coupon-lab-office-20261208-daily-best-r2. I want to
-understand my edits and be able to repeat or reverse them. My next message
-will describe the change I want in Daily Reporting or Best but lost.
+COUPON LAB | OFFICE GPT-5.1 MAINTENANCE STARTER
+Delivery: coupon-lab-office-20261209-daily-best-test-r1-public.1
+Base: December 8 public r2. App VERSION remains 0.10.0-domino.1.
 
-Start by identifying the active app folder, active settings filename, and the
-view, date or month affected. If my description is sufficient, proceed. If one
-fact changes the implementation, ask one specific question. Use my installed
-version as the authority. I may have a private mapping or an office-only edit.
+Begin with START_HERE.txt. For later changes give the approved office
+assistant this file, the relevant installed source files and their tests,
+plus the matching guide. Use permitted code and fictional test cases.
+Keep private queries, credentials, configured settings/URLs, records,
+snapshots and confidential outputs inside approved office systems.
 
-If you can read my approved checkout, inspect the current file, its callers
-and a matching test. If you only have this chat, tell me the exact relative
-path and function or CSV header to open. Ask for the smallest permitted code
-excerpt or a fictional input and expected result. Keep records, quoted levels,
-credentials, private connection strings and SQL inside their approved environment.
-Use only sources I can access. Describe what you actually inspected and ran.
+Find a focused set of files by task:
+- Run/config: run_coupon_lab.py, coupon_lab/config.py, docs/01_RUN_AND_CONNECT.txt.
+- Daily source population/flows: daily_source.py, daily_voice.py,
+  daily_originators.py and docs/37_DAILY_REPORTING_PILOT.txt.
+- Product terms/FX labels: daily_product_terms.py and config.py;
+  daily_reporting.product_type_mapping is the local display mapping.
+- Daily store/manual matching/history: daily.py and daily_store.py.
+- Margin/PnL: daily_monitor.py and its tests; approved Monitor or ISS_FEE
+  mappings still need internal source/economics reconciliation.
+- Daily display and links: ui/daily_reporting.py, ui/daily_board.py,
+  ui/app.py, test_daily_product_links.py and test_daily_ui.py.
+- Product links: OFFICE_LINKS.txt. Set daily_reporting.product_url_template
+  locally with exactly one {product_id}. The public payload has no
+  internal hostname, and empty/unset configuration leaves links unavailable.
+- Product states: TRADED_STATES_GUIDE.txt. Central set already includes
+  ACTIVE, ISSUING and EXPIRED; inspect overrides before changing it.
+- Best but lost: ui/best_lost.py, best_lost_charts.py, best_lost_format.py,
+  best_lost_data.py, analysis_filters.py and the matching test_best_lost*
+  /test_booking_center_ui files. Monthly feedback statuses are separate
+  from the Daily product lifecycle definition.
 
-For each requested change, give me these six things:
-1. In plain language, what will change on screen, what row or product is
-   counted, and a fictional before/after example with an expected answer.
-2. Identify the controlling layer: private setting/SQL override, CSV lookup,
-   reader, business calculation, stored snapshot, or presentation. Check
-   existing overrides first. List the exact filenames and search terms.
-3. Give the smallest exact edits for this checkout. For a manual edit, show
-   a unique text anchor and a complete replacement block with indentation.
-   For JSON/CSV, show where to insert the entry and its unit or scale.
-   When several files are required, specify their order. Preserve private
-   mappings and earlier office edits. For a new source role/field, trace it
-   through reader, validation, calculation, stored form and display.
-4. Explain what happens to existing prepared months and saved reporting days.
-   Say whether restart, a fresh monthly prepare, or a daily preview is needed.
-   Keep previous monthly runs, immutable daily captures and manual revisions.
-5. Give copyable PowerShell commands from the candidate app root, using the
-   existing Python, my active TEST settings and fictional tests. Include one
-   normal example and the edge case that would otherwise give a false result.
-   For eligibility or rates, cover a missing observation and duplicate links.
-6. Tell me how to verify one real case internally, what the acceptance result
-   looks like and how to reverse the edit. Summarize files changed, synthetic
-   results and any assumptions separately from office reconciliation.
+Paths above are inside coupon_lab unless otherwise stated; UI files are
+in coupon_lab/ui, tests in tests. FILES.txt is this patch's exact inventory.
+The full installed app contains more unchanged files than this patch.
 
-Use a candidate app copy. For real-source checks, use the existing approved
-runtime and a separate TEST output folder/report store. For settings-aware
-commands below, replace settings.TEST.json with the actual TEST settings
-filename if different. Selftest and unittest use synthetic inputs.
+PASTE THIS STARTER PROMPT AT WORK
 
-DAILY REPORTING | instructions for the assistant helping me at work
+I installed the December 9 public.1 combined TEST patch over December 8
+public r2. Help me make one concrete change on a stopped candidate copy.
+First establish the active settings path, actual installed files, symptom,
+expected behavior and row/metric definition. Ask for the smallest missing
+source fact. Do not infer unknown states, units, source joins, fee rules
+or package availability. Use the existing approved Python environment.
+Keep a clean copy, a separate TEST store/output and my private adapters,
+settings, mappings and manual records. Explain the proposed file changes
+in plain language, make full replacement functions/files when useful,
+and test meaningful success/failure/deduplication cases with fictional data.
+Do not remove integrity/security checks, hide unknown economics or overwrite
+source conflicts merely to make the app start. Never publish office records,
+URLs, queries or credentials to public GitHub. After tests, give exact run
+commands and reconcile one permitted internal example before acceptance.
 
-Work from the office checkout that runs Coupon Lab. Start with
-`docs/37_DAILY_REPORTING_PILOT.txt` and the files below. Before editing,
-state the requested behavior, the unit counted, the event date, the source
-of truth and the smallest layer to change. Specify which tests will fail
-before the fix. Use fictional fixtures. Keep internal data, SQL and settings
-in the approved office environment. Preserve existing private overrides.
-
-Choose where to edit
-
-1. Settings and office-only source mapping
-   `settings.json` -> `daily_reporting.store` is the writable report store.
-   `daily_reporting.voice_database` is a separate, read-only pricing source.
-   Today can combine structuring pricing requests with SLD. A past Zurich
-   day uses SLD for both desks even when voice pricing is configured. SLD
-   Manual flow can include activity beyond the structuring pricing source. The monthly prepared run serves other views.
-   `daily_reporting.source` holds reviewed expressions and SQL file paths.
-   Inspect the effective settings first. In `coupon_lab/daily_source.py`,
-   `default_queries` and `_query_override` document the defaults and aliases.
-   A private SELECT can replace a default and still contain an older filter.
-   Confirm the effective projection, binds, units and joins on one day.
-   Set `profile_confirmed` or `provider_confirmed` only after internal checks.
-2. Readers and field normalization
-   `coupon_lab/daily_source.py` handles SLD day windows, requests, products,
-   trades and FX. read_sld_day reconstructs past days and returns product
-   links for manual reconciliation. read_day routes the configured live read.
-   `coupon_lab/daily_voice.py` links pricing request.product_id
-   to SLD_PRODUCT.ID. `_execution_event` decides which day owns a trade.
-   `daily_originators.py` applies per-request outcome evidence and computes
-   Hit Rate and Quote Rate. `daily_product_terms.py` normalizes product
-   attributes in `assign_terms`. `daily_monitor.py` attaches financial rows
-   by product. Keep reads bounded. Batch optional lookups by product ID.
-3. Composition, storage and history
-   In `coupon_lab/daily.py`, `DailyService.load`, `preview` and `capture`
-   choose the reader and compose live or reconstructed figures. Check
-   `rebuild_history` for the bounded SLD history action. In
-   `coupon_lab/daily_store.py`, `_historical_day` handles saved manual
-   evidence and `_load_historical` combines the covered dates. `_source`
-   validates source captures. `_compose_day` reconciles source trades and
-   manual entries. `_fixing_day_source` handles older captures. `_desk_ytd`
-   and `_history_scope` govern YTD and compatibility. `daily_economics.py`
-   computes desk and originator trade economics. Inspect these functions when
-   a figure is wrong in both the headline and its breakdown.
-4. Forms and presentation
-   `coupon_lab/ui/daily_reporting.py` owns layout, forms, callbacks and
-   fixing-day table columns. `coupon_lab/ui/daily_board.py` renders the
-   headline cards, originator chart and economics. For a new optional source
-   field trace reader alias -> normalization -> snapshot validation/default
-   -> UI -> tests. Confirm an older capture without the field still opens.
-
-Business rules to preserve unless I explicitly change them
-
-- Use Zurich local midnight inclusive to next midnight exclusive. Requests
-  count once on creation day. A blank pricing product link can still support
-  a received voice RFQ. Several requests can refer to one executed product.
-- Use all contributing product originators in the current reader. Confirmed
-  public distribution is excluded. Product originator, request platform,
-  flow and hedge provider are separate dimensions. Hit Rate = issuer wins /
-  distinct requests. Quote Rate = timely tradable quotes / distinct requests.
-  Unknown outcomes can make a rate a lower bound. If all are unknown or its
-  denominator is zero, the rate is unavailable. UBS Best but lost uses its
-  own feedback evidence and does not redefine these daily rates.
-- A private ACTIVE or ISSUING product enters the fixing-day table once on
-  initial fixing. Keep table eligibility and RFQ-link evidence distinct.
-  A subscription win can be mentioned at commitment. Trade count, size and
-  PnL accrue on initial fixing only. Link a manual issuance to the source
-  product where possible and count once. A confirmed manual-only issuance
-  can supply a count, while missing financial fields remain unknown.
-- The headline volume/PnL are eFlow CHF. The economics table includes both
-  flows. The 1,000,000 original-currency cutoff applies to the large eFlow
-  list only. Volume uses booked amount. Monitor native PnL = signed annual
-  decimal margin x Monitor ticket x tenor months / 12. Convert with reviewed
-  FX. Average margin and distribution fee separately over observed trades.
-- `daily_reporting.source.activity_monitor_sql_file` must return PRODUCT_ID,
-  TICKET_SIZE, MARGIN_PA, TTM_MONTH and CURRENCY with one row per product.
-  Use IN (__MONITOR_PRODUCT_IDS__) once for bound keys. Raw percent margins
-  normally need margin_scale 0.01. Annual decimal inputs need 1. Verify
-  distribution_fee_pa_expression and distribution_fee_pa_scale separately.
-- Present known counts and CHF subtotals with partial flags. A confirmed
-  quiet day or measured zero is valid. A failed source read cannot establish
-  zero. A missing CHF rate or entirely missing PnL can affect one KPI alone.
-
-Diagnose missing numbers before changing a formula
-
-- Select a past Zurich date. The dashboard reads historical eFlow and
-  Voiceflow from SLD on date selection, with or without a saved snapshot.
-  In the approved office Python environment,
-  from the folder containing run_coupon_lab.py, preview a day explicitly
-  (replace the example date with the chosen working day).
-     python run_coupon_lab.py daily-capture --settings settings.TEST.json --date 2026-12-04 --preview
-  Check source scope, warnings and per-flow coverage. Verify source access,
-  correct report-store path and any private mapping or FX inputs indicated.
-  Confirm eFlow creation-day requests and fixing-day trades internally. SLD
-  Manual supplies the historical Voiceflow population. Only on a snapshot
-  date, layer in active saved manual entries. Check a linked issuance, a
-  confirmed manual-only addition, and a commitment. Treat SLD RFQ and
-  Voiceflow pricing request IDs as separate namespaces. Match using verified
-  product/link evidence and flag ambiguous cases. Compare both dates after an
-  SLD refresh. The original capture and manual revision history stay intact.
-- Load SLD history reads up to 20 older business days per click for trends
-  and YTD. Inspect covered dates and per-KPI flags. Failed reads are unknown.
-  `daily_reporting.holidays` governs expected business days. A source subtotal
-  for fewer than all expected days must retain its coverage. In a test store,
-  verify the selected day contributes once after loading more history.
-  An enabled automatic 18:30 Zurich close needs the app running and awake.
-
-Worked synthetic change and verification
-
-Suppose the desk approves changing the displayed fixing mode NOW to
-"Intraday fixing". Edit only FIXING_MODES in daily_product_terms.py and the
-corresponding test expectation. In tests/test_daily_product_terms.py check
-NOW -> Intraday fixing, CLOSING -> Fixing into close, unknown -> None. Check
-whether saved rows already contain a normalized label. A mapping change at
-read time affects fresh reads, so state how historical saved labels display.
-From the app root with the approved interpreter, run in Windows PowerShell
-     python -m unittest discover -s tests -p "test_daily_product_terms.py"
-     python -m unittest discover -s tests -p "test_daily*.py"
-For changes to capture/history, cover a legacy day, a missing day, a genuine
-zero, partial financial evidence and the same subscription seen in both
-sources. Include one office reconciliation step and a rollback for the files
-you actually changed. Keep the report store and private configuration intact.
-
-BEST BUT LOST | monthly feedback
-
-Use this section when I ask to change the monthly comparison. First identify
-the platform, solve, quote and execution columns, units, desired direction,
-tolerance and expected outcome on one fictional RFQ. State whether my edit
-changes price comparison, the population, one KPI, or display only.
-
-Follow an RFQ through these files in the installed app folder
-
-1. coupon_lab/sources.py loads the configured feedback and reference files.
-   coupon_lab/normalize.py validates reference keys and builds the saved RFQ.
-   Inspect raw_feedback, raw_sld, feedback_status, solve_type, won,
-   qualifying_quote and evidence_conflict where they are set. Use fictional
-   inputs to reproduce the path. Missing input should have a visible reason.
-2. coupon_lab/evidence.py::_comparison attaches optional prepared desk
-   results and legacy comparison groups. Keep a Best but lost change scoped
-   to its assessment unless I ask to change the other views' eligibility.
-3. coupon_lab/competitiveness.py is the desk comparison engine. Start with
-   _solve and _compare. _source_pair selects standard fields, _ubs_barriers
-   handles multi-leg UBS payoffs, and _compare_levels owns signed gaps and
-   the strict tie band. assess reads old and new assessments;
-   prepared_override preserves private scales and parsing where needed.
-4. coupon_lab/ui/best_lost_data.py::build takes the distinct filtered
-   feedback cohort, then returns totals, coverage reasons, trend and case
-   rows. filter_term controls grouping, known_share the weights, gap_groups
-   the shortfall statistics. coupon_lab/ui/best_lost.py::render presents
-   them. Change wording in this UI module. coupon_lab/ui/app.py caches
-   assessments per platform and RFQ for the loaded report.
-
-Mappings and decision rules
-
-* UBS is PLATFORM_A. For a consistent Traded Away RFQ, a recorded UBS quote
-  establishes timely tradability in this view. SLD's matched SOLVE_FOR
-  selects the term. Genuine evidence conflicts and unknown execution outcomes
-  remain unresolved. COUPON_PA uses Quoted Return and Traded Return, higher
-  better. Bare coupon values use a strict gap below 0.005 in report units.
-  Two explicit percent values use 0.005 percentage points (pp). A mixed
-  bare/percent coupon pair needs a common scale.
-* UBS STRIKE uses Quoted Strike and Traded Strike, lower better across
-  families. For BARRIER, compare numeric Quoted/Traded pairs within each of
-  Kick-In Barrier, Kick-Out Barrier and Autocall Barrier. Lower is better for
-  all three. An absent feature supplies no numeric zero. One complete pair
-  can be assessed when another is partial. Flag that partial pair. If both
-  sides gain materially on different legs, the RFQ stays unresolved. One RFQ
-  counts once. Multiple decisive legs can establish an outcome without a
-  single shortfall. Strike and BARRIER filters include missed/unresolved RFQs
-  with the same identified solve. Equal to 0.005 is outside the tie band.
-* Deritrade is PLATFORM_B. Read Solve for, Quoted level and Traded level
-  from feedback; keep the established quote qualification. See SOLVES and
-  _source_pair for the family and payoff gates. Higher coupon, max yield
-  and factor are supported. Do not extend the UBS strike/barrier decisions
-  to every Deritrade payoff. Normalized comparisons use the strict pp band.
-* For an office field-pair mapping, read settings.json -> references ->
-  comparisons (default reference/comparison_rules.csv). Its exact header is
-  Platform,Solve_for,Our_field,Executed_field,Direction,Our_scale,Executed_scale,Unit,Tolerance,Reviewed,Note
-  Keep one row per platform + exact solve. Field names must be exact feedback
-  headers. Direction is higher or lower; each scale is fraction or percent;
-  Unit is % or % p.a. Reviewed=true activates a verified mapping. A matching
-  pending row leaves that comparison awaiting review. An empty template uses
-  the built-ins. The row also affects the older quoted-loss grouping where
-  eligible. Its Tolerance is a nonnegative canonical fraction used by that
-  grouping. Best but lost uses its own strict tolerance. When the rule
-  depends on product family or several legs, a single solve-wide CSV row
-  cannot describe it. Implement and test the scoped case in the engine.
-
-Preserve the two questions the desk actually asks
-
-* First rate = confirmed tied-or-better losses / all selected feedback RFQs.
-  Retain wins, misses and unresolved requests in that denominator.
-* Second rate and trend = same losses / all comparable tied-or-better quotes,
-  including wins. RFQ mode counts once per RFQ; CHF mode uses known requested
-  CHF with missing-weight flags. Drilldown selection leaves both rates intact.
-  Coverage uses comparable / qualifying quotes. The UBS Traded Away table
-  also shows comparable losses / all Traded Away. Other does not identify the
-  winning desk. With gaps, the first headline counts confirmed cases only.
-
-Exercise one change on fictional inputs
-
-For a requested change to the Barrier filter, create one UBS traded-away RFQ
-with KI quoted 0.59, traded 0.60 and KO quoted/traded 0.90. Expect best_lost
-and a +1 pp advantage. Change the KO quote to 0.91. Expect one unresolved
-RFQ with both leg gaps visible. Add one missed BARRIER request and restore
-the tied KO. Selecting Barrier now gives an all-requests rate of 1/2 and
-conditional rate of 1/1. Test both the scorer and the actual filtered view.
-Also exercise one side missing, the exact tie boundary and an old saved row.
-
-From the installed app folder, using its approved Python, run as needed
-  python -m unittest discover -s tests -p "test_ubs_revised.py"
-  python -m unittest discover -s tests -p "test_competitiveness.py"
-  python -m unittest discover -s tests -p "test_best_lost*.py"
-  python -m unittest discover -s tests -p "test_pipeline.py"
-The demo uses synthetic inputs from coupon_lab/demo.py. Validate an office
-mapping or input change by preparing a new report with the internal sources.
-Save your previous run path. Close the old app before restarting.
-  python run_coupon_lab.py check --settings settings.TEST.json
-  python run_coupon_lab.py prepare --settings settings.TEST.json
-  python run_coupon_lab.py reconcile --settings settings.TEST.json --run "PASTE THE NEW COMPLETED RUN PATH"
-  python run_coupon_lab.py start --settings settings.TEST.json --run "PASTE THE NEW COMPLETED RUN PATH"
-Replace the quoted placeholder with the actual path printed by prepare.
-Compare the same platform, month, population and filters internally. Opening
---run or starting --latest reuses a snapshot. A saved comparison is a prior
-app calculation. An older result can be recalculated if suitable evidence
-survives. A stored category alone cannot reconstruct the fields or exact
-gap from a private rule. Reprepare with the original mapping in that case.
-If you change persisted meaning, review UBS_RULE_VERSION and old-run
-handling; document changed fields in reference/office_source_contracts.json,
-then run python -m coupon_lab.schema_reference and rerun it with --check.
-
-My requested change (fill in one sentence or send it as your next message):
-View:
-Today I see:
-I want:
-Optional fictional example:
+Validation: targeted tests, schema generator/check when definitions change,
+then the normal selftest. Reuse the same --settings file consistently.
+Restart after source/settings edits. A monthly prepared run is not refreshed
+by a Daily preview. Prepare/reconcile again only when its inputs or intended
+monthly calculations require it. Preserve history and manually entered data.
+Do not forge release receipts/hashes to hide office variations. Future
+updates may name changed targets; compare them using --extract and retain
+the documented local diff.

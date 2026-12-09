@@ -1,21 +1,12 @@
-# Coupon Lab — December 8 cumulative update r2
+# Coupon Lab — December 9 combined TEST patch
 
-Update directly from `coupon-lab-office-full-20261202-r2` or the previous
-`coupon-lab-office-20261208-daily-best-r1` to
-`coupon-lab-office-20261208-daily-best-r2` for Daily Reporting and Best but lost.
-Earlier December 8 Daily Reporting patches are also supported.
+Updates the installed **December 8 public r2** with the current Daily
+Reporting and Best but lost changes. Start with [START_HERE.txt](START_HERE.txt).
 
-Start with [START_HERE.txt](START_HERE.txt) for the candidate copy, installation,
-internal checks and rollback. This repository contains the text copy/paste route.
-
-1. Create one **new, empty transfer folder**, separate from your app folder.
-2. Open each file below. Click **Raw**, select all its text and copy it.
-   In a plain-text editor, save it as **UTF-8** with the exact filename shown.
-   Show filename extensions so you do not accidentally add another `.txt`.
-   Save all **18 files** in that same folder. Keep every part separate.
-3. Follow [START_HERE.txt](START_HERE.txt) to check and apply the update to a
-   stopped candidate app copy. Run `UPDATE.py.txt` directly with Python;
-   do not rename it, combine the parts or paste them into the terminal.
+1. Make one **new empty transfer folder**.
+2. Open each of the **19 files** below, click **Raw**, copy all text,
+   and save as UTF-8 with its exact filename. Keep every part separate.
+3. Follow the guide to check/apply/recheck on a stopped app copy.
 
 | Copy file | Copy file | Copy file |
 | --- | --- | --- |
@@ -25,33 +16,26 @@ internal checks and rollback. This repository contains the text copy/paste route
 | [PART_009.txt](PART_009.txt) | [PART_010.txt](PART_010.txt) | [PART_011.txt](PART_011.txt) |
 | [PART_012.txt](PART_012.txt) | [PART_013.txt](PART_013.txt) | [PART_014.txt](PART_014.txt) |
 | [PART_015.txt](PART_015.txt) | [PART_016.txt](PART_016.txt) | [PART_017.txt](PART_017.txt) |
+| [PART_018.txt](PART_018.txt) |  |  |
 
-The updater checks for missing parts and verifies the reconstructed archive
-automatically. No separate ZIP download or manual checksum calculation is needed.
+No ZIP download, concatenation or manual checksum calculation is needed.
+Each file is small enough to open separately on GitHub. Use a new folder
+rather than mixing these parts with an older transfer.
 
-Past dates now read both eFlow and Voiceflow from SLD. A saved day adds its active
-saved manual records. Load SLD history adds up to 20 earlier business days per
-click for the session's trends and YTD. From combined r1, this historical change
-requires no fresh monthly preparation; follow the guide for the December 2 path.
+The update includes product-based Daily counts and flow breakdowns, the FX
+toggle, signed Voiceflow PnL, the 22-column fixing-day table and the combined
+Best but lost formatting, pricing-gap charts and Booking Center filter.
 
-`Manual` is a flow profile: by default, Voiceflow uses products whose
-`SLD_PRODUCT.USER_PROFILE_NAME` equals `Manual`. Product originator is read
-separately from `SLD_PRODUCT.ORIGINATOR`. A manual entry is something you or a
-colleague type into Daily Reporting.
+**Office product links:** set `daily_reporting.product_url_template` locally
+using [OFFICE_LINKS.txt](OFFICE_LINKS.txt). Both link locations use that field.
+This public variant contains no internal SLD hostname. The app runs with
+unavailable links until the office template is set.
 
-Historical trade coverage needs internal review. The default query selects
-products with `INITIAL_FIXING` in the selected day and a returned
-`SLD_PRODUCT.STATE` of `ACTIVE` or `ISSUING`. A product's current state may differ
-from its fixing-day state, so an older product that has since matured can be
-omitted. Read [TRADED_STATES_GUIDE.txt](TRADED_STATES_GUIDE.txt) when reviewing
-which product states should count as trades.
+Keep [TRADED_STATES_GUIDE.txt](TRADED_STATES_GUIDE.txt) for the centralized
+`ACTIVE`/`ISSUING`/`EXPIRED` rule and [GPT51_MAINTENANCE.txt](GPT51_MAINTENANCE.txt)
+for later office changes. [FILES.txt](FILES.txt) lists targets;
+[VERIFIED.txt](VERIFIED.txt) records synthetic checks and remaining office
+acceptance. [SHA256SUMS.txt](SHA256SUMS.txt) covers the published text files.
 
-Keep [FILES.txt](FILES.txt) for the install inventory and
-[GPT51_MAINTENANCE.txt](GPT51_MAINTENANCE.txt) for later edits with the approved
-GPT-5.1 assistant at work. [VERIFIED.txt](VERIFIED.txt) records the local synthetic
-checks; office reconciliation is still required. [SHA256SUMS.txt](SHA256SUMS.txt)
-covers this published text handoff.
-
-If a file being replaced has a local edit, the updater names the conflict and
-stops before writing; follow step 6 of the guide. Private settings, connection
-configuration and local mappings stay with the candidate app copy.
+Settings, adapters, mappings and stored data are preserved. A local edit
+to a source target stops the updater and requires the guide's merge steps.

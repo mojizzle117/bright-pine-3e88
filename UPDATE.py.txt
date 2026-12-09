@@ -15,8 +15,8 @@ import sys
 import tempfile
 import zipfile
 
-ZIP_SHA256 = "5961ccd87b7a7cc3d201f870328678a4e5706be51b837f2674001924bb86b998"
-PART_COUNT = int("17")
+ZIP_SHA256 = "201d5bfcd9df2be14ee5847b7325b5012d5408cefe5ebaa45eb2c2f04317bad3"
+PART_COUNT = int("18")
 MANIFEST = "UPDATE_MANIFEST.json"
 HEX = re.compile("[0-9a-f]{64}")
 

@@ -1,0 +1,55 @@
+COUPON LAB | RESTORE THE OFFICE SLD PRODUCT LINKS
+Applies to the December 9 public.1 patch.
+
+Exact setting: daily_reporting.product_url_template
+Exact placeholder: {product_id} -- once, with these braces and spelling.
+No environment variable, bank connection change or code edit is needed.
+
+1. At work obtain the approved SLD product URL from a product page you
+   can already open. Keep its real hostname inside the office. Replace
+   the actual product-ID segment with {product_id}; preserve the rest
+   of the approved path. This is a link template, not a database URL.
+
+2. Back up the selected candidate settings file. Open settings.TEST.json
+   (or the exact profile passed with --settings). Inside its EXISTING
+   daily_reporting object add product_url_template. Do not replace the
+   whole settings file or add a second daily_reporting object.
+
+   This is a fictional example of the JSON structure:
+
+     "daily_reporting": {
+       "product_url_template": "https://sld.example.invalid/ui/product/{product_id}/product"
+     }
+
+   Retain all your other keys. Put commas between adjacent properties,
+   with no trailing comma before a closing brace. Replace the fictional
+   example hostname with the approved office hostname before using it.
+   Paste plain ASCII quote characters, not Word's curly quotes.
+
+3. In the candidate folder check JSON syntax without printing settings:
+
+     python -m json.tool settings.TEST.json > $null
+
+   Success prints nothing in PowerShell. This checks JSON syntax only.
+   The app also validates that the template uses HTTPS and exactly one
+   {product_id}, with no embedded username/password or other brace tokens.
+   If startup names this field, fix only the local template. Keep the
+   approved spelling and path. Do not add a token or password to the URL.
+
+4. Restart the app with that same --settings file. The template is loaded
+   at startup. Check a known product in Products initially fixing today
+   and in Office checks. Each should open the same office product page
+   in a new tab. The app substitutes the real product ID and percent-
+   encodes it as an ID value; it does not invent an external identifier.
+
+Missing or empty setting: the app still runs. References show a link-
+unavailable hint. It never guesses a destination from the public package.
+If the URL opens but access is denied, use the approved office sign-in
+or ask the platform owner about access. This app link does not confer
+permissions. If the icon is absent, check the active settings path and
+restart. If the wrong product opens, review the path and ID field inside
+the office before accepting the update.
+
+Keep the configured settings file in the approved internal location and
+out of public GitHub. You can repeat the same single-field change in the
+chosen normal profile after the TEST comparison passes.

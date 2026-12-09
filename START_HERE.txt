@@ -1,173 +1,151 @@
-COUPON LAB | OFFICE UPDATE FOR TUESDAY, 8 DECEMBER 2026
-Delivery coupon-lab-office-20261208-daily-best-r2
+COUPON LAB | DECEMBER 9 COMBINED TEST UPDATE
+Public delivery: coupon-lab-office-20261209-daily-best-test-r1-public.1
+Base: coupon-lab-office-20261208-daily-best-r2, the previous public patch.
 
-Use this kit directly from the December 2 full R2 app, December 8 combined
-r1, or the earlier December 8 Daily Reporting patches. The updater recognizes
-the installed files. You need only this kit.
+This updates Daily Reporting and Best but lost on a copy of the installed
+December 8 r2 app. It is a patch, not a complete first-time installer.
+Keep the previous working app and monthly run until office acceptance.
 
-Daily Reporting now reads past eFlow and Voiceflow figures from SLD when
-you open a date. A saved day adds its manual Voiceflow records. You can load
-prior business days for the trend and YTD figures. Today's configured live
-reader and the Best but lost comparison engine continue to work as before.
+1. COPY THE TRANSFER FILES
 
-1. Get the update onto your work PC
+Create a NEW, empty transfer folder outside your installed app. On GitHub
+open UPDATE.py.txt and each part from PART_001.txt through PART_018.txt.
+For each file click Raw, select all the text, and save it as UTF-8 plain
+text with exactly that filename. Show filename extensions in File Explorer.
+You need 19 separate files in that one folder. Keep all parts separate;
+do not combine them or paste their contents into PowerShell. Python runs
+UPDATE.py.txt directly. The updater reconstructs its ZIP automatically and
+checks integrity. There is no separate ZIP download or manual checksum step.
 
-   Use the copy/paste route through your approved transfer channel. This
-   public handoff contains text files only. Create a NEW, empty folder.
-   Save the entire contents of UPDATE.py.txt and PART_001.txt through
-   PART_017.txt there as UTF-8 plain text, with those exact filenames.
-   On GitHub, open each file and choose Raw before selecting and copying
-   all its text. Do not copy line numbers, the page title or a code fence.
-   Use a plain-text editor and show filename extensions. Save all 18 files
-   in the same folder. Keep one file per part; do not combine them or paste
-   them into the terminal. Keep START_HERE.txt and GPT51_MAINTENANCE.txt as
-   instructions. The Python command below runs UPDATE.py.txt directly.
-   The updater reconstructs the replacement archive automatically from the
-   17 parts and verifies its checksum. No separate ZIP download is needed.
-   FILES.txt lists every destination relative to the app root.
+Keep these instructions, OFFICE_LINKS.txt, GPT51_MAINTENANCE.txt and
+TRADED_STATES_GUIDE.txt nearby. FILES.txt lists the exact app destinations.
 
-2. Make a candidate and identify the active office settings
+2. MAKE A STOPPED CANDIDATE COPY
 
-   Close the app in the folder you plan to copy. Keep the existing working app
-   and its completed monthly run available for rollback. In File Explorer copy
-   the app folder to a NEW sibling folder named CouponLab_Dec08_r2_TEST. Keeping
-   it beside the original preserves the meaning of common ../ relative paths.
-   Include local settings, connection code and reviewed references used by that
-   installation. Check any paths pointing inside the old app explicitly.
-   If a live SQLite database sits inside a folder being copied, coordinate a
-   consistent database backup first, as in docs/37_DAILY_REPORTING_PILOT.txt.
-   An app-folder copy alone does not back up stores or runs located elsewhere.
+Stop the app's Python/server process in the folder being copied (Ctrl+C
+in its terminal where applicable). Closing a browser tab alone does not
+stop the server or scheduled captures. Copy your installed
+December 8 r2 app to a new SIBLING folder called CouponLab_Dec09_TEST.
+Include its private settings, reference mappings and connection adapter.
+Keeping it beside the original preserves common ../ relative paths.
+An app copy does not back up a database or output folder stored elsewhere.
+If copying a SQLite store, use a consistent backup while writers are
+stopped or the approved SQLite backup procedure; do not copy an active
+database file by itself.
 
-   Use the normal approved Python environment in PowerShell. Go to the folder
-   containing UPDATE.py.txt. Set the candidate path and check it once.
+In the candidate, copy the active settings to settings.TEST.json if an
+approved TEST profile does not already exist. In that TEST profile choose
+a separate output_folder and daily_reporting.store. For past saved days,
+use a consistent TEST backup of the existing store. Keep
+daily_reporting.auto_close false during ordinary testing. Preserve the
+approved read-only source settings and CSV mappings. Check paths that
+explicitly point into the old app. Relative paths resolve from the
+selected settings file. Do not point test saves at the production store.
 
-      $Trial = Read-Host "Full path to CouponLab_Dec08_r2_TEST"
-      Test-Path -LiteralPath (Join-Path $Trial 'run_coupon_lab.py')
-      python --version
-      python UPDATE.py.txt --app "$Trial" --check
+3. CHECK AND APPLY THE PATCH
 
-   Expect True from Test-Path and Ready to apply. The number depends on
-   your starting release. FILES.txt lists the paths. The updater checks
-   only delivery targets. Your normal settings, connection configuration,
-   private CSV mappings and launcher stay with the copy.
+Use the same approved Python environment as your current office app.
+In PowerShell go to the new TRANSFER folder and run:
 
-3. Apply to the stopped candidate
+  $Trial = Read-Host "Full path to the CouponLab_Dec09_TEST app folder"
+  Test-Path -LiteralPath (Join-Path $Trial 'run_coupon_lab.py')
+  python --version
+  python UPDATE.py.txt --app "$Trial" --check
+  python UPDATE.py.txt --app "$Trial" --apply
+  python UPDATE.py.txt --app "$Trial" --check
 
-      python UPDATE.py.txt --app "$Trial" --apply
-      python UPDATE.py.txt --app "$Trial" --check
+Expect True, then Ready to apply, Applied, and Already applied. Stop if
+--check fails. Missing/damaged parts: recopy the relevant part or the
+complete new set and recheck. A valid-looking corrupt part may require
+recopying every part because the archive hash cannot locate that part.
 
-   Expect Applied and then Already applied. If you see Conflict, follow step 6.
-   If you see a missing part or a checksum error, recopy the named part or the
-   package, then repeat --check. Do not launch a partially updated copy after
-   a power loss. Start again from a fresh copy of the original app.
+A Conflict means a DELIVERY TARGET differs from the published December 8
+r2 source. It may be a legitimate office edit. The updater stops before
+writes. It does not replace settings, office_connection.py, mappings,
+stored data or other non-target files. A customized target needs a merge.
+See step 7; do not bypass the source-hash check or silently overwrite it.
 
-4. Test the two views at work
+4. SET THE OFFICE PRODUCT LINK
 
-   From the candidate, run the normal synthetic self-test first.
+Follow OFFICE_LINKS.txt. In the existing daily_reporting object of your
+selected settings.TEST.json, set product_url_template to the approved
+local HTTPS product URL containing exactly one {product_id} placeholder.
+The public package contains no internal SLD hostname. Without this
+optional setting the app runs and shows that the external link is
+unavailable. The field restores links in both the fixing-day table and
+Office checks. It is a JSON setting; no environment variable is required.
 
-      Set-Location -LiteralPath $Trial
-      python run_coupon_lab.py selftest
+5. RUN LOCAL CHECKS AND THE OFFICE COMPARISON
 
-   Expect a nonzero test count and zero failures/errors. Check the reason for
-   any skip. Use your existing approved environment (office Dash 4.4.1).
-   Selftest does not require an office SLD read.
+Move from the transfer folder into the CANDIDATE app:
 
-   Set up TEST settings for real-input testing. If a verified settings.TEST.json
-   already exists, check it. Otherwise copy your active office settings into
-   settings.TEST.json beside run_coupon_lab.py. In this TEST file set:
-      output_folder          a NEW, separate monthly output folder
-      daily_reporting.store  a TEST SQLite file, or a consistent backup of it
-      daily_reporting.auto_close  false
-   Keep the approved read-only pricing source, references, query overrides and
-   connection settings. Relative paths resolve from the selected settings file.
-   A clean TEST store has no saved days or manual history. Use a consistent
-   copy if you want to test either one. Check that a path is the test path
-   before starting the dashboard or saving a day.
+  Set-Location -LiteralPath $Trial
+  python run_coupon_lab.py selftest
+  $Run = Read-Host "Full path to an existing completed monthly run"
+  python run_coupon_lab.py daily-capture --settings settings.TEST.json --date 2026-12-08 --preview
+  python run_coupon_lab.py start --settings settings.TEST.json --run "$Run"
 
-   From December 8 combined r1, reuse the existing completed monthly run.
-   The historical Daily Reporting change requires no new monthly preparation.
-   Set $Run to the full path of that completed run and go to the preview
-   below. If you came from December 2 and need fresh Best but lost results
-   from the updated comparison, first run the three commands below.
+Selftest should have a nonzero test count and zero failures/errors.
+Review skips separately. The dated preview is read-only; choose another
+known date if needed. Use the same TEST profile for every command. An
+existing monthly run is sufficient for the first UI check; Daily reads
+are independent of refreshing that monthly run. If you need a fresh
+monthly calculation, use check, prepare and reconcile with that same
+settings file as described in docs/01_RUN_AND_CONNECT.txt.
 
-      python run_coupon_lab.py check --settings settings.TEST.json
-      python run_coupon_lab.py prepare --settings settings.TEST.json
-      $Run = Read-Host "Completed monthly run folder"
+Daily Reporting: compare one eligible product created without a quote
+request; a matched Voice/Public product; a manual/unlinked Voice request;
+and a fixing-day product in ACTIVE, ISSUING or EXPIRED. Check each product
+contributes once. Compare eFlow quote-rate numerator with created-day
+products having a linked QUOTED request. Check the FX toggle and a known
+FX product. Compare signed margin p.a. and CHF PnL with Activity Monitor.
+A missing fee join or economics input remains unresolved. The full
+Monitor SELECT route is supported. Direct ISS_FEE mode still requires
+approved product join, fee selection, internal-sharing and tenor inputs.
+See docs/37_DAILY_REPORTING_PILOT.txt. Never substitute a guessed margin.
+Inspect both external product-link locations using a known real product
+inside the office. Check that partial known figures and trends remain
+visible and that the console/Office checks explain missing information.
 
-   For either path, reopen and check that run. On the r1 path, first set
-   $Run = Read-Host "Existing completed monthly run folder". Use Monday
-   7 December as an example past day for the read-only daily preview.
+Best but lost: compare a coupon/strike/barrier case against source levels,
+both pricing-gap charts, UBS percentage precision and a UBS Booking
+Center population selection. Confirm the drilldown matches the filter.
 
-      python run_coupon_lab.py reconcile --settings settings.TEST.json --run "$Run"
-      python run_coupon_lab.py daily-capture --settings settings.TEST.json --date 2026-12-07 --preview
-      python run_coupon_lab.py start --settings settings.TEST.json --run "$Run"
+Product-type labels can be configured with daily_reporting.product_type_mapping.
+ReverseConvertible and FxDiscountCertificate default to RC and FXDC even
+with an older settings file. TRADED_STATES_GUIDE.txt describes the new
+central execution-state list; do not apply the old r2 four-list edits.
 
-   In Best but lost, pick UBS, one month, and RFQs. Inspect one Traded Away
-   case with both feedback levels. For Strike, a lower quote is better. For
-   Barrier, check like-for-like filled pairs. Select Strike and confirm missed
-   strike requests still contribute to the all-requests denominator. Compare
-   one Deritrade case too. The coverage card counts comparable firm quotes.
-   Coverage can stay below 100%. Check a missing reason against its inputs.
+6. ACCEPT OR ROLL BACK
 
-   In Daily Reporting, select a past day that has no saved snapshot. The
-   page reads both desks from SLD automatically. Choose a second date with
-   a snapshot and a known manual Voiceflow entry. Check that its eFlow counts,
-   volume and PnL come from SLD. Confirm the Voiceflow manual addition once:
-   a linked issuance adds detail to the same SLD trade, a confirmed manual-
-   only issuance contributes once, and a subscription commitment on its own
-   contributes no trade, size or PnL. Check a request on its creation day and
-   an eligible product on its initial fixing day. Check that an evening pricing
-   import is unnecessary to open those historical views. The default SLD trade
-   query selects products with INITIAL_FIXING in that day and a returned
-   SLD_PRODUCT.STATE of ACTIVE or ISSUING. Compare an older product that has
-   since matured with the desk record. Its current state may differ from its
-   fixing-day state and the default query can omit it.
-   Read TRADED_STATES_GUIDE.txt for the complete traded-product definition
-   and the office GPT change workflow. Confirm later-state meanings at work
-   before changing eligibility; the guide does not add them automatically.
+After internal reconciliation, stop the TEST app and choose the approved
+app/settings/store for team use. Update any shortcut pointing to the old
+folder. Apply matching reviewed code/configuration to installations that
+share the reporting store. Keep the old app, settings and matching run.
+To roll back, stop the candidate and return to those old paths. Preserve
+manual entries created after cutover; coordinate any store restore with
+its owner rather than overwriting a shared live database.
 
-   Choose Load SLD history to include up to 20 earlier business days in trends
-   and YTD per click. Inspect coverage and click again if you need more days.
-   The loaded history is cached for this app session. After restarting the
-   app, load the prior dates again when you need the trend or YTD subtotal.
-   Compare a reconstructed date against its internal source. Missing financial
-   evidence can leave PnL unavailable while counts or CHF subtotals still show.
-   Check docs/37_DAILY_REPORTING_PILOT.txt for the Activity Monitor mapping.
-   Keep your test store and historic captures separate from the production store.
+For the scheduled 18:30 Zurich capture, enable daily_reporting.auto_close
+only for the intended profile/store. The PC must be awake and the Coupon
+Lab process running with approved source access. The browser may be
+closed. This patch does not configure a Windows service or wake the PC.
 
-5. Use it for the team or roll back
+7. MERGE A CUSTOMIZED SOURCE TARGET
 
-   Once both views reconcile internally, close the TEST server. Choose this
-   version as the office app, confirm the approved normal settings and store
-   paths, and run check/prepare/reconcile with the normal settings if you
-   need a fresh monthly report for that profile. Use the usual local launcher
-   from the chosen folder. Update any shortcut still pointing to the old app.
-   Update PCs sharing a reporting store before they capture the broader desk
-   population. The enabled 18:30 Zurich close needs an awake, running app.
-   To roll back, close the candidate and use the prior folder/shortcut,
-   settings and matching prior monthly run. Preserve manual entries made
-   after cutover. Coordinate any store restore separately with its owner.
+In the TRANSFER folder run:
 
-6. If the office has a customized target file
+  python UPDATE.py.txt --extract ".\incoming_dec09"
 
-   --check lists the conflicting relative filenames. The updater stops before
-   replacing any of them. A changed coupon_lab/ui/app.py is a common example.
-   You can inspect the full incoming files even without an original copy of
-   the customized file. In the update folder, run:
-
-      python UPDATE.py.txt --extract ".\incoming_dec08_r2"
-
-   Compare only the listed conflicts side by side with the candidate files.
-   Preserve the original app and make a separate copy of each local edit.
-   If the incoming version is the version you want, copy that named file
-   from incoming_dec08_r2 into the same relative location in the candidate.
-   Repeat --check and --apply for the remaining files. If you need the local
-   change, reapply it to the updated candidate after installation and test
-   the affected route. Such a file becomes a documented office variation
-   and a later --check will flag it. Ask the office GPT assistant to help
-   compare the exact function using GPT51_MAINTENANCE.txt. Do not bulk-copy
-   the archive over your running installation or regenerate private settings.
-
-For later edits paste GPT51_MAINTENANCE.txt into the approved office GPT‑5.1
-chat. FILES.txt is the install inventory. The full replacement files and
-their expected hashes are available via --extract using the numbered parts.
+This creates the full incoming files without applying them. With your
+approved office GPT assistant compare ONLY the conflicts on the stopped
+candidate. Preserve each original customized file separately. If the
+incoming file is correct, copy that named file into its matching relative
+candidate path, then repeat --check and --apply for the remaining files.
+If its office change is still required, reapply and test it after the
+generic update. Keep both the office diff and a clean generic r2 copy for
+future reviews. Do not bulk-copy the archive over the working app, edit
+allowed hashes to accept unknown versions, or regenerate private settings.
+An edited result is a documented office variation, and a later updater
+may flag it. After an interrupted/power-loss update, start again from a
+fresh stopped copy rather than launching an uncertain partial candidate.

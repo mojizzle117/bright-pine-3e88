@@ -1,23 +1,52 @@
-Coupon Lab | December 8 cumulative update r2
+COUPON LAB | DECEMBER 9 PUBLIC TEST PATCH VERIFICATION
+Delivery coupon-lab-office-20261209-daily-best-test-r1-public.1
+Base coupon-lab-office-20261208-daily-best-r2
+Prepared 9 December 2026, Europe/Zurich.
 
-Delivery              coupon-lab-office-20261208-daily-best-r2
-December 2 baseline   coupon-lab-office-full-20261202-r2
-Other direct baseline coupon-lab-office-20261208-daily-best-r1
-Replacement ZIP hash  5961ccd87b7a7cc3d201f870328678a4e5706be51b837f2674001924bb86b998
+Source kit is preserved unchanged (outer SHA-256):
+80265c7662b5b66e79625fb47e93d3d87dceea0fd6c0dfa69a05a66afd2f018b
+Rebuilt public replacement archive SHA-256:
+201d5bfcd9df2be14ee5847b7325b5012d5408cefe5ebaa45eb2c2f04317bad3
 
-The comparison used the published December 2 full R2 archive and the
-December 8 r1 payload hash from its published text updater. Both install
-routes produced the same 275-file clean release inventory and receipt.
-The updater checks 56 destination paths including the receipt.
+The public variant moves both product-link locations to the local setting
+daily_reporting.product_url_template with exactly one {product_id} token.
+It removes the internal product hostname from code/tests. An absent or empty
+setting leaves readable references with unavailable links. OFFICE_LINKS.txt
+describes restoring the actual approved URL inside the office. Both manifests,
+the updater hash and all 18 numbered parts were regenerated.
 
-Verified on disposable synthetic copies, using macOS and Python 3.12.16:
-- Clean December 2 full R2, the previous December 8 combined r1 and six
-  previous combinations of Daily Reporting patches.
-- Original nontarget file hashes, repeat check/apply and customized settings.
-- 17 text parts with UTF-8 BOM and CRLF line endings, a missing part and a
-  damaged part. Invalid inputs changed no target.
-- Local edits to a delivery target were detected before applying a change.
-  An injected error on the second file restored the first and cleaned staging.
-- 323 Daily Reporting tests passed on the installed candidate and the
-  office app schema-reference check passed. Source connections used fictional
-  fixtures. Windows office execution and business reconciliation are pending.
+Public-variant synthetic checks:
+- 9 product-link/config/projection tests and 56 Daily UI/HTTP tests passed (65 total),
+  including configured/unconfigured destinations, identifier encoding,
+  malformed configuration and refresh-failure retained Office checks.
+  Normal launcher settings_for_ui -> create_app wiring was verified; only
+  the link template is projected, with private source/query/store keys excluded.
+- The previous public updater and 17 parts were downloaded anonymously at
+  commit bf2e5694770da20bb05b6c0cee902ba6ffeb687c. All bytes matched their
+  archived distribution. They reconstructed the exact December 8 r2 baseline.
+- Public text-only check/apply/recheck and repeated apply passed. All 58 target
+  hashes matched, with a complete 281-managed-file release receipt.
+- Ten retained synthetic office customization files, including local settings
+  with an office-link template, adapter, CSV, stored data, SQLite, launcher and
+  extra files, stayed byte-identical. Edited SOURCE TARGETS stopped the updater
+  before writes; they require the guide's compare/merge workflow.
+- UTF-8 BOM/CRLF, missing/damaged parts, extraction and idempotence passed.
+  An injected late replacement failure restored all previous bytes and cleaned
+  its lock/staging. Updater uses Python's standard library.
+- Decoded payload/privacy review found no internal host, real office records,
+  credentials, private query implementation or configured connection details.
+
+Source-owner verification, retained separately rather than rerun here:
+The installed source suite ran 1,175 tests with two skips; the two desktop
+startup tests also passed separately with localhost access. Its app schema
+reference check passed. Those figures are source-owner synthetic evidence.
+
+No office source read, app deployment or actual Windows acceptance was
+performed here. Office work still includes the product URL setting, source
+population/quote reconciliation, signed Monitor margin/PnL comparison and
+any required direct ISS_FEE join/selection/tenor/sharing definitions. Keep
+the prior working app/run and a consistent reporting-store backup. Enable
+18:30 auto-close only on the intended profile with the PC and app running.
+
+SHA256SUMS.txt covers this public text set. The public updater automatically
+verifies the reconstructed archive; the operator need not calculate hashes.
