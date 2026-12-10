@@ -1,5 +1,5 @@
 COUPON LAB | RESTORE THE OFFICE SLD PRODUCT LINKS
-Applies to the December 9 public.1 patch.
+Applies to the December 10 correction and its December 9 public.1 base.
 
 Exact setting: daily_reporting.product_url_template
 Exact placeholder: {product_id} -- once, with these braces and spelling.

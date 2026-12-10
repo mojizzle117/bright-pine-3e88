@@ -1,6 +1,6 @@
 COUPON LAB | OFFICE GPT-5.1 MAINTENANCE STARTER
-Delivery: coupon-lab-office-20261209-daily-best-test-r1-public.1
-Base: December 8 public r2. App VERSION remains 0.10.0-domino.1.
+Delivery: coupon-lab-office-20261210-correction-public.1
+Base: December 9 public.1; use the two-step guide from December 8. App VERSION remains 0.10.0-domino.1.
 
 Begin with START_HERE.txt. For later changes give the approved office
 assistant this file, the relevant installed source files and their tests,
@@ -35,8 +35,8 @@ The full installed app contains more unchanged files than this patch.
 
 PASTE THIS STARTER PROMPT AT WORK
 
-I installed the December 9 public.1 combined TEST patch over December 8
-public r2. Help me make one concrete change on a stopped candidate copy.
+I installed the December 10 correction after the December 9 public.1
+TEST patch. Help me make one concrete change on a stopped candidate copy.
 First establish the active settings path, actual installed files, symptom,
 expected behavior and row/metric definition. Ask for the smallest missing
 source fact. Do not infer unknown states, units, source joins, fee rules
@@ -58,3 +58,18 @@ monthly calculations require it. Preserve history and manually entered data.
 Do not forge release receipts/hashes to hide office variations. Future
 updates may name changed targets; compare them using --extract and retain
 the documented local diff.
+
+
+DECEMBER 10 MAINTENANCE NOTE
+Start with the current continuation guide. REVIEW_BEST_LOST_CONFLICTS
+reads only the two app source files and writes a new private review folder.
+Preserve unknown edits; never expand allowed hashes to guess compatibility.
+Apply generic Dec9 and Dec10 on a stopped TEST copy before reapplying
+reviewed office changes. Retain exact originals and the local diff.
+The confirmed fee link is ISS_FEE.PRODUCT_ID = SLD_PRODUCT.ID, with
+NAME='ZKBSP' and MATURITY_TYPE='PA'. VALUE is the signed annual ratio
+(0.01 = 1%); AMOUNT is only for a view lacking VALUE. Keep duplicate/missing
+guards and distinguish fee-ratio from Monitor percentage-point units.
+Do not sum unrelated fee rows or fill a NULL VALUE from AMOUNT when the
+VALUE column exists. Preserve native/Monitor fallback provenance and
+missing notional/tenor/FX evidence. Product URLs remain local settings.

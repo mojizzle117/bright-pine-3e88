@@ -6,8 +6,9 @@ import hashlib
 import io
 import json
 import lzma
+import ntpath
 import os
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import re
 import shutil
 import stat
@@ -63,11 +64,31 @@ def package_bytes(use_parts):
 INVALID_NAME_CHARS = re.compile(r'[<>:"|?*\\\x00-\x1f]')
 
 
+WINDOWS_DEVICE_NAMES = frozenset(
+    {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    | {"COM" + digit for digit in "123456789\u00b9\u00b2\u00b3"}
+    | {"LPT" + digit for digit in "123456789\u00b9\u00b2\u00b3"}
+)
+
+
+def windows_reserved_name(name):
+    """Check one filename component using Windows rules on every host."""
+    check = getattr(ntpath, "isreserved", None)
+    if check is not None:
+        return check(name)
+    # Before Python 3.13, ntpath has no isreserved. Match its component rules:
+    # device names stay reserved with extensions or spaces before the first dot.
+    # The caller separately rejects empty, dot and parent components.
+    return ((name.endswith((" ", ".")) and name not in (".", ".."))
+            or bool(INVALID_NAME_CHARS.search(name)) or "/" in name
+            or name.partition(".")[0].rstrip(" ").upper() in WINDOWS_DEVICE_NAMES)
+
+
 def validate_name(name):
     parts = name.split("/")
     if (not name or INVALID_NAME_CHARS.search(name)
             or any(not item or item in (".", "..") or item.endswith((" ", "."))
-                   or PureWindowsPath(item).is_reserved() for item in parts)):
+                   or windows_reserved_name(item) for item in parts)):
         raise UpdateError("Package contains an unsafe filename.")
 
 

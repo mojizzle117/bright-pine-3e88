@@ -1,0 +1,291 @@
+"""Compare two Best but lost files on a stopped TEST candidate.
+
+From the installed app folder in PowerShell:
+  python -B C:\\Transfer\\REVIEW_BEST_LOST_CONFLICTS.py.txt --app .
+  python -B C:\\Transfer\\REVIEW_BEST_LOST_CONFLICTS.py.txt --app . --review ..\\BestLostReview_Dec10
+
+For a review, place the 18 December 9 public parts beside this script or set
+--parts-dir FOLDER. All output files go to a new folder outside the app.
+"""
+import argparse
+import base64
+import difflib
+import hashlib
+import io
+import json
+import lzma
+from pathlib import Path
+import stat
+import sys
+import zipfile
+
+
+FILES = {
+    "coupon_lab/ui/best_lost.py": (
+        "3e94821b6aa771c0375194a576058e6be6a1321df2fcb21f3c350b30f69ecd5b",
+        "02cad1a111c25841ed11ae9c559b5255b48dd65682f4d607a2b042c0eed1c0b8",
+        "92a2328eb20e39fdef031af701874497a847214c0c08b62fc7f6171c843af9a8"),
+    "coupon_lab/ui/best_lost_data.py": (
+        "80a2e036d3fd671e366f0025b5cf1aea1814b5b795507d0b4e594c2e5834b58a",
+        "2c6d7b6434c5488956a8f2a928be2d9f2a1b8a13f21e36b6978dff5918370580",
+        "02d1dee4422cc055a99a0f2434b3a17376b2589e8dca55c99c7e80786dc5ac9c"),
+}
+DEC9_ZIP_SHA256 = "201d5bfcd9df2be14ee5847b7325b5012d5408cefe5ebaa45eb2c2f04317bad3"
+# Original December 8 r2 source, compressed.
+DEC8 = b"""{Wp48S^xk9=GL@E0stWa8~^|S5YJf5;Ca&`Ph9{lh=-AaO*x&XltF`fn&ebyXANI=__YTH7ya_E?M}fejK*>ERf}=iyY<vh3JM;D
+|N3^ed?T+Y=5CS$Srz?-2*V?@_PPi`D{5s!IvJ-iAk%~k31`tU&VNIG`?{z9nV}*aSFUQg=lf@qu6tBKV&5OihEZXJ{_yAar*yy}
+(j8&U8y}MkX^DvSg^?;uD-<W%MEWi;*qnpi5&3@;bQqm(nGc9Qt`{CMY6$Bc2T)y}Qf{7FiQ1}uo+|)MEuL-!|Fl)Lz-IYW{I2!Y
+C19Ju*emXyV1^@VN7~<j<6<bboaujB8ek8j=rCG=QV8j-_1iUd_G+lPHQVM=DqDMP=MwkK5KIWD5k$s3Ku_U}OBR!TI!Nay&!LCO
++o_M(h2hVAte_wgJB1x-cIOjatC8w9i+MW0u2OT<d2<F<>B29P?$ZJW&;JPIGl~EWMDj?P{0a}1v))af+NR5_*KTHi<t9K^TJ>g1
++iU25_KReJ^;J)_ttxokI1`)Hhc&aQZ@*3YDq#1arNBQml+vwO$7=K_2Zq#v`TbHi#$Jhyr!Pg!2zVA5^1A7@5rWzMp7HQ6*dDTf
+Hz|m~*zx+W-sIuZgFI!lqsKMVW0e?=-=iUW{Iwih2H86r-_e7i`2v2F3w|RBWN5j2^1b3xAmL4f@IfM7C8I5TCGxszPklTjo`Ma5
+LdNx)1@-Y)PL^2@8C!0yTJHaGTV9GsM<D6E2i@n%)*+I1Ejk_d3G^~Kb9g>1dKjV0W@r`BjMV`$eE`(`r36hC5JduIB*V&Ed^X_R
+AsNe;haPvOj<FUSC3cve1b%#K$mnPZqrPSGs-<*q2z-(4NI&p|dDlMCsnj@f)vMS(Mi1s|<<lkAnmj5u6(1BFTzE`@(~~F5kZ?S>
+|MgGhguz!KvlFt0pxsu~jA~6d4Q8<nU2K0j9TrJMR%B{FPq$swB1aPtNrlFuk5xvmMYsPiwE0ZWcdO)S6!*hBpX2O#6&Lz0_b)6m
+1a(2zTRJ3>9=LA>=K`wugr+Ffnl_qPx`8l<!?YhiN||<f$a+mw5n2D8??^y$UB#(g7>FNPboV?TD?P=zTe>=dE8PzIK&{uapibjs
+AY65?E%aD_tm3U7Iq_H>$4}WlUtnM&EgQAIAu{4zu-ZK(^KGSEBylAAj?OpX2W%N7DO9*#4xL0(t6Vuacwc5fFg!N|3YK`)(GQQb
+vip*mlezb3xi&tD`F@vYAl7b?e4b(qKaN?-lg7uxFBw~Q*@dkc)zC?97Bgs@WH5B;wP?O>bdHEQsqwpao%}FH7cBdX4gsBXZ?sn~
+Ivyj~o9U@UOKiNJ>qwVeXXOmg4LEwV%<G_oRo(Bo#aIlm{}I!XXJzaY;``Gh>1T*aNoCj*c)0Cwb>dS>_8gSmYx!;-8Fm-V$zgXR
+IA&Z)*lqQijWnHE9_`}ZO?E~|yC;Ya=6k~mT<>KMTD}iy5w5LUH;W)s9=2g2Lt9h#oZj<0Y+e53;yEOZSdxqf?>YDXUq=VbSuTXb
+Ur$=U<YFz=^sT#MN0$_u*S{|?JBM7<F6_f*c(&4;i=#$$e&(~k>!^cLQaq|joe@}`-mFZ%cCF+pRSVR|H5t-M*y1wJC--_uK>>0}
+dd^ZIZ^Aweb&IRdgBGgmkjf~aEMqs}vb<rTTS>c>gwWIa-n(mdY>n)sHvHn*m3J{=l7>UEp#jt+2{hv!E+<n{iLg{3Q{1I6vdeph
+!Xu9{noBs8@*&%fmLR-lXRlaHx%M9vT)w)!RpkZ>Zr{59_G|&&unjZjg$9n`K@-nz+&;+&C9eBwWQa&{t4g{hWl3D1?Ju|RN(cpN
+OSmPxoQA{l94buU#aP9A#ak}n(Si1wvSy>_<w2wUVztE|bDp4`&rT$9hG{4n_4w*Eu$H@k{ZEY72qHcOuDQEI6$5~6h?0@QoS60s
+`eTdaJ^0W!8U}tTA<|9wV`jU?6|J=U;Nr5M%Teo*la{F^cA13n9c4Qr@a6A3`sxte(F8V1K&n5VwvbUdZDw#4JNlrR^V3I-rnYci
+`XX9lFq=2gvYa{CmkoFxog_&l>ZW)zufjfzh}5RT6HeA*QFgRbVepU{pE_z#ec5vXjBnh|Ds)ZDn7kAin1IICg+th0I=r1%wvswe
+f8I@Lv&cZ4r3_|J7hPMxV!S(<mg=}Dyfy}b*NU~WMW*vlD!o|G7^c$C>}JnEPe2N98P|2DmvWFk_#S5cpfk>QOs?KCQR?xP(s0sD
+7fFv!`1@3mMxd{sd&nU_tJ$IvXE-CD#fVi7VI#!dUZH0eSxDX)DBy~+x%q`9W-2@%=>Nu=*dw8D=Pgo>>eyL96S+|spaaWv+_WNY
+3$h!lnrZ-3w<Wmfu<9DpoRveUHFtm&zS`y}XI!!?5K_X5;7?O<)d<iDdW^dOeASc)AEw^?@cGMDnc?D~o!|C~$&4V%doF?D6O2_;
+-{&8NbU6$Rk%GzRXi38tJ8Ts1z|e?-7GDC*xAw;0h?G*WQYdl&`CL#>sl8z-H0Q}O6BqfzPR*!<mA>~dNfxfLeT#v{*?*$II`mgW
+R;@TQ^EBsy7KjnnYE)7=0hbBQ|J%!`d_3gj9$o@U3N3P6@XOnkb>=Uvjq%E&v#l<Gz{XLeM>ib`_eI>FnNLOt?~cTDEu}|mnhey0
+6<Q5GX~NUS)h40<SzGJ<ukq44(g$B%Ew(bwr$O<~9X@Q*v$P*RYS^A%6m&%^5t38b)kdixR|Cr*EQgS#ef413VI}Nrav>Nkc$6<O
+AsJ!9g5OSqYYW8hSM&5Wge!A`@Ev(%cOKF}qS%B_vj1h~7?E$!xk3cz=q7{r9$^8DMK6LKlq->TZ9_pi35I!JQ*hG8cl27Ht9S9;
+ECr}R@Q=W7csD({l1jRPy^5IWZhxv?C1vo9VD8Xe!rZxIbb0goiKsfRiycB7IC-djoXVE?VYDhVrH6OHgrkTsMgbM5N<6RO$H~Rz
+6(x2Ank4z3)AHXQP&ak|1y4=PU2Zo?WKnX_I<$ne;273=*YX^XK4$K~>HtgXGB%Vdye7qPy8GqBOx(MRE*LN|$p1-n`36FpXl+rO
+?i!*#$V5IAxfZ*SQD_o4_tAP+bI4~7ehYS>p`n}KU>}C3G4CmJfiFk6RwN_S8Jf4xzXP<b&Z4tO*oa5&pAo&h*n)Ok2c*-2I3Gp}
+cpf;=iKOY51Hy@Cw)6rY+~Nph{^O89LyvtD3zP3b+;TxsB+k}7L`J+VhwN`HcTy1Df8?ynN}1{bmbm?e;mH{khCV#?&%wcvN~4-a
+y`^=eOr>aZj5y4X^A`*r1%9Zx4dClV15myp#>gR%7~BK+)0UE9?zccN%5&}{SKN_&^RVaY^7aey^k^uoLi3E2-MJ_mY*y+#Qm!`U
+^csHI!WECTLN=rpc{pr82r^hSS8YxW9hIJ+C_$qq%%X2B?>LMtTZQ+-XcOY?gCUz6PDspvbtb)>0X1QOqy>f2^VfcW4sOnygU!KD
+Wn$f9xVQA_mfeC_$cE7#=n=N58#HE$>UcO`>r4(a|M(mytgT8d6f{6G2rzLgynsJ-{ddqR-*#WsqcZ?P?8%Z#0xsd_V;)p>pTkry
+tD&12mS3*|{Y{BCHOtWEBh8`w@=p+mxTbf>TT*O7#^yfmF!0z5%@J^kP}$v@MG;aODB~X+nS)l|vN6BIuNnE*ZzG`WCFeOJAG%>z
+%qjW$IhlTA-TEEx2)+F^UbFcJ;bYHDdBo}2iOB2UG$N|+Rtr{s31q~H1*}s-vK89|$;*)fcs)Tj70mzO?C(+H;vwSV=uGBjTOqBv
+G7i)BH5g23ws4ZUUkhhxTqEHwJiZgi-~)Z$WdLV05biQsC`J@lwjydf)|eJrRrt^bBJAb8TBBPh51?6IXc$#-B@Qp>JF11@#iRj?
+#q#mVJdKig!0z$mfNPQj<)}B%jEtzyUINWVTW8!!bWFG)n~TUV28UCN^MxRG9*n*Bi}jZ?k`V+oxn<BPt`{ggbZMA-y_+UVJAW4-
+wF5ogu8u*j60|qO$MvNy_ZA~jaVrI?AmOAsxt%?763!bm0^}k8@>^z)j>9^<*Gg0S!C81ZrT*M`R>f5>Xq2*OzVQi<88p8l;WHvu
+IGa(}om$U{I5ni2x;Setka8arDHza0?Q*lEDxt=V<*2-Sb{z59AXiSa`|kFCXd#cDLFBFObLZc;O38hvQI%taH~zBDqKiQ6#WB{4
+aa05o?f537oz&J%VSo9y(@fIaIeI5A1^CBxLioSFmqp&ChYFH@{(%R7e&G4i?`{&FDNC>SRnzn51w#_}2%rK^UE4oH6KhUgbx>zo
+U%+pt(ekfQvYcM4T@$La%mi40FXyDGv3;ri&z|MacCo0jKsl{TjqLvy)%@)y=vM|Q(c1T>z}XQFs%H(-7qRMiTVVEL0PlaIDIyHN
+^<2j1m8`T~eKaF3TkI9ZL9pdrJ3=5^A0_EHNJDALBhR=?>B)`DaF3@6ZKk@*!8Bj!79)5NlEiz4Yme`68p3c>dQH;-TRk&E#x=(S
+9y}@N-^ItsEytg0QR2}9W-*cvE^#pfD7c-|e!x(WWA$}Yr8&9U$Va|mOAxk7Rj!gov0#c4I<Jmg6RmZtRCd|un2sLSZ8e5SkT$yA
+qL`e*NspGNaBYDD86O5u{;x)UIgM9u$%PT+aH{Kdm5Xdg=y8t-F0k4dFzaF~yihx6@zF{NvY98jtvu=Y>Vrn+JmD34-iXTuVa+k)
+7xI9<EEmt5m~gG1i6xl+epU<I#Aw5_s{XNt*?JLYJADJeNI!8-kI3)p$D&?`HxW6Kj4|%Mu>|q-K8mcKYP>XInV$H*Ot?B1Mgx>z
+;5-tRFITx5v8msjC(ewJ!9Psr@&c`XK%()5i&?EJfd;_2Wt=q8^ME<I<TJZfL3e~gc*Kl#XSLPIBM>WuuuTl~O2T(E&iHy#eA3W#
+m7-M3en#g~fh5b&_5j}A<e3<KKQt8v8mX#~3W|(4rD5{d=`kG%4&7FaAJ{>UAR~(hj0A5sOQ&yu)hJ*!8%+AH3ZsHN0=H6I7_odY
+>dS5`h#Tf9rCxra>oqg_vlzEfVUK|XTf`Z*!cR4I@jEG;9tpuUTiFIXmDdYAq*4x2aF)r>b}Li+9P66T&~lTC^21Gg1-3NGL6d2M
+lg@09-tqMkdTdkyx;SgTYU(;Rh-6vviv-C1P+`@7b0CKzbu8A8mP!bxWZLtSc_)=sQK-5CQQ4_v5=3(wEq2cztEFq>Jq<F$W>2=j
+j+yI4a3`r;87=_-6&vK^JKJs5iW@S$*xL*|Y+dags_h1p^24@2;0-FR^7K&e9%|_VFC2a+wNENfySw%uI_{z{huu}kXW<EcfTy(W
+EzxdTX?s={a8FBRno+i4$X8G8Dp3NyHv(4y@?0AztQ>Pc@i*ir<3CokEmKn8;08(b=;;e|xN(X@8}GKPGIKWM2jUT7WRxdt@t@Bc
+?X8%ACnSxAyRv_MVRtP?8#~E;M<$iP^xbn7=Jhj&l!WNrWh2IR(Hq~#OI{gSE=4YhAe(gDMP~QDlG{oHrV&;|j2ek0Rc5qF;bFvG
+W`vL0)O#K#BnqvLNfg{cpZf*q78=uUoVd>4&V1Vgi;X_k5Qk$8tDTnK^)P{N_kA&D3Bi$bwcg|Hb}VYxe&1cBho)Dj(!EuesvuL2
+*-=%KSN-454t8fwYdgVijI(dVrRKKtU&+30;rXmqH@|A%;?nUrHt3y#F%CuEb#Wa_0?Z)<zcl@J4{o;v0?s$0R3FWq8#+MG$K_&c
+69F?dVhtM;5~L`S*I-KmMAu+W-p`XzB#LlHs0}w`Bc?_p=~@Pp2#nBlarTTfH3%Kzy>R8?)8#cOVH||+6<wKHDhpP#m4^sis5PsI
+MvxNx4edkKAlBb^5XhzD4(8?+F&i#Pe~1ucn_Q;z{Nb1QZ<>9*{EBn!OdT~24!x#@DIj4ed5C)*9j&@;5<6!a)v#>Xc2)ji5-!ge
+XU22TWCL2Mj0aH6Q2h04r?UseOo4D?`PD~zS4G84YosGQ<5~zR5}iGF_C9F+!yApIAv&kD<4C<b-=Bznz`y96!-0!dtgB|~YV|eR
+AcD=)5j)#(`?0VzroV-#CdTg>SVm!`)C1*<>^nhOh&Wn|3hMgOnI^9=_e39r{Z$IFWO_3lR+kS%jcSpw1)ba<3AZQ_AD<*RH>4Md
+_I>UJnz`?sX1P^!jYQMd>cWS7UZKp(bPJ42n?nZw^@Y;4fc7r_KA^OBvH(J|u<HGNQ!Cm4J}{-sRtr#3jMU}gbkL9*wKp6@%q5QW
+47a!{O=5@07XmeG6o%O|%_0)*L2f)#L~c<1RpcKd4*5LByffjXTs6^48;mhL8-oVR3Yk`q#MJOvMXp&HRcrN)E8CTCrSozE!vh4t
+9ota5>c?eMKf#V38@}f;le^CgKRPJu`1c@oND4N7LSwbxa`*zg?`Pjvf!t{#dsd%d#h8r;q;*HW{<>ICE_73X2yCn6m&)fMxgu}b
+PAT~2hfKk7T+XL$f*|p9tA~v#YSAqGsrs}W>pC>)u0&y#d#xraUS>07syrNcIOV`9S2<atm9Nap*<*!*WS=C3H7T$CL^g8Lleh&Y
+-MceL(C=bKrTXG2M?^T_fLmBzgt|euN<kM!WC83Y$68mU2`1F$R?L@=?j>ABjKORX2o|JqanC4+r@LN=9J;;0RRV1Ml}*>*l}DBy
+-CW`wOIogJ^%oEn*^cem6yhzcJiO<LkGr^mI2tO7)yYAl_FOiRTMGw0M>I;DgAa8MvyxTSL+IsP=Bk@~9AFw`@Jt3$ZSg<*j|7+#
+)T21cIdXA{QS9jD*uySELs9Nk@zB$I_`}@f6sGu`x%9fz=-<KMoR%n>K7YTmkjOd+y<t&O8f1X|b`ow5kc>X4kEmXXn3iCy7z+^W
+BU@x}3<DW}1(Cw&Z#r)aCbN{!k)AfsPop+n*0?3sHrn%PVKd<7X$C$cvK8SE4|2@|b<YUS)K+4{XZKtR@3d#04TZQSdb}VP79E$G
+h5>`M`RLsK9-cHuhx`^h>aw)+lSrAF^LSf&?M85mW8zHXuRG9LRJ%s1q76fI?jEfCd=mUa)mZ3+SC~8)7u9pJ^zK7n(=`$bL%Mva
+MXpc&Pys1)4}Xd^o?}N$p1fs0-l<>$CgUSQ&SCtGkWZluEee4mhRXXisz^EmbE|03n~UUxikExI=>;9G(wJTKjv}8Y!eg3Vee)uC
+W|*DY#_!sa$BMLYeYM}Hx@S>gZl4%oH1LB7Sm{<5N|1Kk<_>B1-{-n@nnMJ(Sb7+fFyFmvG#{3_*Z)h|+Jjd)&{vQ%)I<{53k?^J
+ptx0+hrh$ofsr0ACB+I?&Ueo@xFDuNfWbX2d6!SnBzM3j4v*9^e`4CZ;|Ni|Y4+*K1{ERUZsQVevAY3%Dkx4U0Pf|O8MPWU6x>OR
+!VRbiDJ6!<vJGaGoH@2vH=_ceQRi|i#Hw)v;TM9)2N^v01q?=aQL*uy?d6ld(%!-ELMC($`ivnfpL-mzI2>UjoZ6sOBY(kH4M*Ch
+l+uc_SL^USHbIb@LknRI*LtagD#pDmdKE`q|19qgowCBpk42h4EH>Fti55nzmy4M^4|#QDF~fEAbuVxKstPRcg7u9^T>=M^1Jn1M
+PBY99D~i`seOuvG?jo~51ZP8$mfBr=lgVky`#;+{TvJ|TRoVM<46P(*N1ECs@A^gK+{FnWd@BNW>nDSGXeo8K#Guh!9qY)6F}VMA
+0N*Ux^iny;B~tgoT;=S=fv*THD|xDCe6LFWqNZXFP+-*HdVBc1jow?eR}bTn69xBxAkG`GUY2p<agTTgv5_Z4!mdaJKr2+yAOv&e
+v<g(lIq3oIM>!ETW|!^9XP}968w}E+7?|tn|92IkPU}!T;We~L4rgzLy8mL!*+eEPcrEhu^#eLQf>s!Ng{^>R{BLnW_IEmo)Ir@8
+6Rn-hi8>O&ze$n1*c%1G0GvE%Y-N?#mWQ%rrFs5U63sc{>=%rWI?`3;?;IRe0dFpjybsxD%x4O6`ARo~aT*+BH0$U0eu>I0n3dui
+C=D^Mn!r5O-<8ejxNESEa1_m6>C6cPge=E8kr~=5HlCNPd~XCsz14T&+45kAv@#2BY<gUWB(zv(RPUi8wu&0tpJ{aO^q2xW=O*z*
+Yx{fS#u`}Um_{dDb5Vm>`FBKkR#Olk3GMcoK$(QL8GaH|;Ww0K{vS)?O{&DoY|lCLYEdW{si6eejQ>x~vSE2|c5*HCjI#T{_x6}`
+kiRH^*%Ou7c_F?Rqh$)99xCqY!=emaYb_1z!jl0^w?IgtmAj&j?d2s@K=6KjZs5eMk%FPh4)xswn^d3dD|`>CBC3QsOjd1JBr_^j
+85k8XX7sv9R)Wy;C3@5G`u%yZ)HJywD(H>L?r!v@<>1#>r}aIk!QjZ>(p&F>mg?{$ql85VDdHCh`#L3zYp?85mk}CRF`Kds`RnxN
+wC(K_(vV^=yd3goDz9=EE*<*1=4&4V<!Ra0vCu~BSN;JOF}&EC*RU@*EDHc3y!ump+Cx0{nCutrw^p!5eR72N?yCOfeG(v>zP=~J
+v;|lA(oC4{UPPUG!pBn^oGj!YK?A!7RjJ!QfLZJX8Wm7>YORRukUuJTpOUHrN&M6ENHVlonE!wcBxHrn4(hu+%`54?LPY!AwN|Wo
+(T=>QTZ&?t(?4ANye4#9@Ox=EZTLfd6!WJ0ueVImXHL#P5z_Z12i@|VyuA<>VXJGvb*A<VuPXfa(KBV8_{ewe#thJW#XtZD5y=!8
+aYpwyB=64L6Mu>BcJ}q|O5Q$zpr|*RItO&|^_xXZX|evTFMB^t9$!k*`b1bDchLofr4p$w-q+8S3>(M9C*GV&DT3`o&+$`CWcb_J
+gA6?e?@UtI!H3)pb|eVQd89%#;6(wVR@EYuA8M*yK8OVxUg&05>aUqv(xR<{PfnSDw=k8iGfH=yUKO_Nj&l$RnuMD-|K@XKL=_Zc
++i(e>YxqDzCFvrpF(IaDcp=fM+5BVht3%i00G4U1omJ(M7`U>X0G9U*K^JV0@b)`Yy1)$e44dC@M&vN@{lxMf4h4h*@SD4t;9oHv
+>SIS&`l)+FB9AUxiCL&Wj;;Sux7;>>0+N@vWXkBvAuSXhE?!bFAS81)TSjd_NE9N%_q{pqGm?!9vv<MyB8G&WHnX3Lg_b&DukXBJ
+_Xyk%K=O;g8R(rgCfYHSl}WrqI~JERDiKMn_z&NxL>?Mp?1$W&5O4|Ba7*~0EctI7A`F|K=?t!|eayDep!%bAIAQ9c@mTZ|ItIh&
+QvDDH1YX~{5aaGgth8cvAmvp$R2J$W8CW_+4KdJgt<|TrtL@%$UWc^KOQ_M#CuWc%dw%-P;%ZwU&23dFJC0zHG*fdp(5H1~V1jR<
+91cH3Vn<n0QzHRk0WoRqNleXW-E5HHFXo+k`-7Y#L>8HorGjXiux29<R#7ba4dHhrKu@|cI81EHwBADy+#C1C4gT?juMC3Yw9-+I
+x{|RbNNuBE5%o%55vVFV>`PV=S8tQ5D8CQAr8n0xjH#^4n?mpf@)LUASv{NJ2UCY~!_0#3{8{RwMx(a3$GDzM$ZBbP%_PS<d9;7?
+<^Vzz9jt}%^Y*x8$olQ3V4Pd2oJY(@@t5igS{{N})}QSud7c}MGl$8-f0JB_rk>m~B4|N1z|W8UYGM0n5yp_>z~R$JF8NQ4ib`H<
+mid|MM~VHcySqCVF}#N5rO7ibzTyWybzXs{?MMaN<P;i(MyL^LtmW$KxJMKT>9&Ad_Oj23X*DDIZjlrLU^Wm8Xx2T+l-hwfa*Qt?
+UqE0`7Te86PJR~|4z$CcCkXY|j&x?W=v_>Xb-HbmZvw!8rjjy;;TZo-jSw{AV}h9zIg}XMmhPWZ{V6gv)h^|oFK+~m{oCN-hbqLe
+-7hckE`rP)SmUKxQuff$3%dD@<`+}b*XfbCC?U6YfAs8INmMVC%<H#rug5h8%au5!V7wSKfT<9g*_HN<7^LENcE0?PhuyAikgA2Y
+>$bu3sf8xbfjYf{FFQz9n{shaXF!M)0*&@j<7pm>ib{5s5W!?8%mlgBcAqyS(ZsX9^hvkW+Hyx1ROCxup7EWPPT7Vb?Wwf^Gl-S3
+f^M78(K=k|Os0@XkFJth6PyAOcxp-J^7XS?D7{1IWO^@;O!;hI`GD+JY0P={T39!EQ0wE1lrNz#{xwq|7{JNco84)=>ipFQa>|pj
+7<eVhz`BhH`^#byG%7(*og~>vZ>|v8OhJ|d{t}Q<bGCDBoZ-`nN^F?1Y$g5K;x(xT1`(R82~aPZS=*}vv)P-fCsnbTxUdUYN%9ke
+DJj_<R|rIcmk`M3?arFI=qjJ3DFx7$H8e{BbdbrC+}K*aO$l|q54_t1!^cHgU15@P!ye`TQYM7v2E@JgS;mge5f^deX=59v9P|CL
+%V+)`X@XR5u7oCuug3-GM!H`I)LoOnQ}wOM&&~Y4?4;|ZUSD_|T46))pav-r=cd$;{LRygPx|+73Xd5TYT0sRX3ZHv4)Uv5trb^>
+riS2vvw#J^H)A(0LD&knuy^UP7!p(6MGU`zUj#AcA`eUbYN3qunK0{S2NSS@K!6%lS?MQrabYL(Wm{1L8I=zHJv+UW1tai?sqX!H
+38XI@ya3tTlj4>Is^OShyjjJ&={16vQYmToyb!;KFiyu0xWUcEK%~2hwP7J*F9J)h-2)-h<Aqk1>|$?(Zs&Vjx>EMoCYN(xz(iVj
+ThF@4yW47g>kv%%PBkC*@4{Qqi;%x5UL^p8*lSt8co?GH=j7@q?<lb>Z=Z-n;XOFd)~j`XpQZ@sZ%H-Xn6)3+6l7ZG+=-v}(*j@?
+>Kga;FxSjJA5D7PlIlHYD;AiE7STlS$#t|jJ6o|0!>;<!9#slkI;qPbqM1(cJ=iUD_F3Y3oilR@H}q=2@53<pOFh$@80(CIE7}2+
+jT;a$I@2f%b#Scv4h9w5k!%kO!gUdg?~I8crNv9N6#xNhSYddI^Gfo1jZXa}c9*j#us`~zWfQypB<UvLQ1%od)+eFZphZb*0jM13
+smQ11cPPYU3VUrA!G63d0D!?uv?648>VloAWay94u$hEjfpg=R#1D7gXc03*fl9CL|9U!WP$N<-4A#3Q*@Rq~U&s(jE@M7!RYJK>
+5fRL^%y^n+6@E0}V`V`v%!^;OTK>1ATeYtS?$P492n=WFf^+*|<;1=Pb@T{Ixm*X+m_t`rn^-BHBaAHUXs*u@HNz&L1Q7*BydarQ
+ZkWvUeUr}?Q8g$Tc7p`b!mDPcAmnd83a%S2ULXWA3|F*euP`aXD)g&lFs=3*et@W}2JRCu1kD#4Vk*wxrtq<387^Hbdqf#`S`=UI
+-+{rFuF4CttI5GpZQ=j`IBf8m*}xoj00HYn)bjxV6B7y*vBYQl0ssI200dcD"""
+
+
+class ReviewError(Exception):
+    pass
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def normalized(data):
+    value = data.decode("utf-8-sig")
+    if "\x00" in value:
+        raise UnicodeError
+    return value.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def read_app_file(app, relative):
+    path = app
+    for part in Path(relative).parts:
+        path = path / part
+        try:
+            state = path.lstat()
+        except FileNotFoundError:
+            return None
+        if stat.S_ISLNK(state.st_mode) or getattr(state, "st_file_attributes", 0) & 0x400:
+            raise ReviewError("A source path is a link or junction. Select a physical app copy.")
+    if not stat.S_ISREG(state.st_mode):
+        raise ReviewError("Expected a regular file for " + relative + ".")
+    return path.read_bytes()
+
+
+def classify(data, hashes):
+    if data is None:
+        return "Missing from this app"
+    try:
+        fingerprint = digest(normalized(data).encode())
+    except UnicodeError:
+        return "Different or non-UTF-8; review the original internally"
+    for expected, label in zip(hashes, ("Matches December 8 r2", "Matches December 9 public",
+                                        "Matches the earlier December 2 release")):
+        if fingerprint == expected:
+            return label
+    return "Different from both releases; review before updating"
+
+
+def references(folder):
+    expected = {f"PART_{i:03}.txt" for i in range(1, 19)}
+    if {p.name for p in folder.glob("PART_*.txt")} != expected:
+        raise ReviewError("Select the folder containing exactly the 18 numbered December 9 public parts.")
+    pieces = "".join("".join((folder / name).read_text(encoding="utf-8-sig").split()) for name in sorted(expected))
+    archive = lzma.decompress(base64.b64decode(pieces, validate=True))
+    if digest(archive) != DEC9_ZIP_SHA256:
+        raise ReviewError("December 9 public package checksum mismatch. Check the numbered parts.")
+    base = json.loads(lzma.decompress(base64.b85decode(b"".join(DEC8.split()))))
+    with zipfile.ZipFile(io.BytesIO(archive)) as package:
+        before = {name: value.encode() for name, value in zip(FILES, base)}
+        incoming = {name: package.read(name) for name in FILES}
+    if any(digest(before[name]) != old or digest(incoming[name]) != new for name, (old, new, _) in FILES.items()):
+        raise ReviewError("Reference sources failed verification. Recopy this helper and the December 9 public parts.")
+    return before, incoming
+
+
+def differences(name, first, second, versions):
+    try:
+        left, right = [normalized(versions[key]).splitlines(keepends=True) for key in (first, second)]
+    except (KeyError, UnicodeError):
+        return "Text comparison unavailable. See the office copy or missing-file note.\n"
+    lines = difflib.unified_diff(left, right, first + "/" + name, second + "/" + name)
+    return "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n" for line in lines
+                   ) or "Identical normalized text.\n"
+
+
+GUIDE = """Keep the office copies, diffs and local merges inside the bank.
+
+1. Open each base-to-office diff to identify the local edits. Base is the December
+   8 public r2 source. Office is the exact file read from your stopped app copy.
+2. Base-to-incoming lists the December 9 public changes. Office-to-incoming
+   compares your files with that release. Open all three source copies as needed.
+3. Save a separate reviewed merge of any office edits you need to retain.
+4. For an update trial, use a separate stopped app copy. Keep the original and
+   this review folder. After reviewing both files, restore their December 8
+   base versions ONLY on the disposable copy. Use the December 9 updater with
+   --parts --check and --parts --apply on that copy, then repeat --parts --check
+   to confirm the published files. Address any other conflicts independently.
+5. Reapply the approved office edits on the updated test copy. Run its selftest
+   and check the Best but lost results there. The updater can subsequently flag
+   deliberate local edits as different. Keep a record of them.
+"""
+
+
+def review(app, output, parts, office):
+    output = output.parent.resolve(strict=True) / output.name
+    if output == app or app in output.parents:
+        raise ReviewError("Choose a new private review folder outside the installed app.")
+    before, incoming = references(parts)
+    try:
+        output.mkdir(mode=0o700)
+    except FileExistsError:
+        raise ReviewError("Review folder already exists. Choose a new folder name.") from None
+    for name in FILES:
+        versions = {"base": before[name], "incoming": incoming[name]}
+        if office[name] is not None:
+            versions["office"] = office[name]
+        for key in ("base", "office", "incoming"):
+            path = output / key / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if key in versions:
+                path.write_bytes(versions[key])
+            else:
+                path.with_suffix(".py.missing.txt").write_text("File missing from this app.\n", encoding="utf-8")
+        for first, second in (("base", "office"), ("base", "incoming"), ("office", "incoming")):
+            diff = output / (Path(name).stem + "." + first + "-to-" + second + ".diff.txt")
+            diff.write_text(differences(name, first, second, versions), encoding="utf-8")
+    (output / "READ_ME_FIRST.txt").write_text(GUIDE, encoding="utf-8")
+    print("Review complete. Open READ_ME_FIRST.txt in the new private review folder.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--app", type=Path, required=True, help="installed app folder with run_coupon_lab.py")
+    parser.add_argument("--review", type=Path, help="write original files and diffs to this NEW folder outside the app")
+    parser.add_argument("--parts-dir", type=Path, default=Path(__file__).resolve().parent,
+                        help="December 9 public parts folder; only needed with --review")
+    args = parser.parse_args()
+    app = args.app.resolve(strict=True)
+    if not (app / "run_coupon_lab.py").is_file():
+        raise ReviewError("Select the app folder containing run_coupon_lab.py.")
+    office = {name: read_app_file(app, name) for name in FILES}
+    print("Comparison uses the updater's UTF-8 and line-ending normalization.")
+    for name, data in office.items():
+        print(name + "  " + classify(data, FILES[name]))
+    if args.review is not None:
+        review(app, args.review, args.parts_dir, office)
+    else:
+        print("Use --review with a new private folder for the local three-way comparison.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ReviewError as error:
+        sys.exit(str(error))
+    except (OSError, ValueError, UnicodeError, EOFError, lzma.LZMAError, zipfile.BadZipFile):
+        sys.exit("Review incomplete. Check folder access, disk space and the copies of the helper and parts. "
+                 "A completed review contains READ_ME_FIRST.txt. The installed app was opened read-only.")

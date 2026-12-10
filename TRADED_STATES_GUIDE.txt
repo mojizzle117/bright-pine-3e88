@@ -1,4 +1,4 @@
-COUPON LAB | PRODUCT STATES IN THE DECEMBER 9 PATCH
+COUPON LAB | PRODUCT STATES IN THE DECEMBER 9 + 10 PATCHES
 
 This release already includes ACTIVE, ISSUING and EXPIRED. A product
 counts on its eligible INITIAL_FIXING day, once. A past-date reconstruction

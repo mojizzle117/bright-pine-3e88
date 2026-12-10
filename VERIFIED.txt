@@ -1,52 +1,72 @@
-COUPON LAB | DECEMBER 9 PUBLIC TEST PATCH VERIFICATION
-Delivery coupon-lab-office-20261209-daily-best-test-r1-public.1
-Base coupon-lab-office-20261208-daily-best-r2
-Prepared 9 December 2026, Europe/Zurich.
+COUPON LAB | DECEMBER 10 CORRECTION VERIFICATION
+Delivery coupon-lab-office-20261210-correction-public.1
+Base coupon-lab-office-20261209-daily-best-test-r1-public.1
+Prepared 10 December 2026, Europe/Zurich.
 
-Source kit is preserved unchanged (outer SHA-256):
-80265c7662b5b66e79625fb47e93d3d87dceea0fd6c0dfa69a05a66afd2f018b
-Rebuilt public replacement archive SHA-256:
+Reuse all 18 December 9 PART_*.txt files, byte-for-byte unchanged. Replace
+UPDATE.py.txt with its compatibility revision; the baseline payload remains:
 201d5bfcd9df2be14ee5847b7325b5012d5408cefe5ebaa45eb2c2f04317bad3
+The seven DEC10_PART_*.txt files reconstruct the correction archive:
+e622ec222bd669d97de20db660be707bebc04068d9ddac7de5021d3e018c3254
+The correction has 11 targets including its receipt; the complete resulting
+receipt lists 281 managed app files. Settings, adapters, mappings and stored
+data are not targets. Ten new/replaced run files suffice with the old parts.
 
-The public variant moves both product-link locations to the local setting
-daily_reporting.product_url_template with exactly one {product_id} token.
-It removes the internal product hostname from code/tests. An absent or empty
-setting leaves readable references with unavailable links. OFFICE_LINKS.txt
-describes restoring the actual approved URL inside the office. Both manifests,
-the updater hash and all 18 numbered parts were regenerated.
+Read-only comparison helper SHA-256:
+82cca5b2c427b3276e765a6ce53fe022091308262a57fcbdcd0cb47b88e1ddb0
+Its 38 focused synthetic checks passed. Exact Dec8/Dec9/Dec2 reference hashes
+match published sources; original office bytes are retained only inside the
+private review folder. The helper writes no installed-app files, performs no
+automatic merge and transmits nothing. Unknown source edits require review.
 
-Public-variant synthetic checks:
-- 9 product-link/config/projection tests and 56 Daily UI/HTTP tests passed (65 total),
-  including configured/unconfigured destinations, identifier encoding,
-  malformed configuration and refresh-failure retained Office checks.
-  Normal launcher settings_for_ui -> create_app wiring was verified; only
-  the link template is projected, with private source/query/store keys excluded.
-- The previous public updater and 17 parts were downloaded anonymously at
-  commit bf2e5694770da20bb05b6c0cee902ba6ffeb687c. All bytes matched their
-  archived distribution. They reconstructed the exact December 8 r2 baseline.
-- Public text-only check/apply/recheck and repeated apply passed. All 58 target
-  hashes matched, with a complete 281-managed-file release receipt.
-- Ten retained synthetic office customization files, including local settings
-  with an office-link template, adapter, CSV, stored data, SQLite, launcher and
-  extra files, stayed byte-identical. Edited SOURCE TARGETS stopped the updater
-  before writes; they require the guide's compare/merge workflow.
-- UTF-8 BOM/CRLF, missing/damaged parts, extraction and idempotence passed.
-  An injected late replacement failure restored all previous bytes and cleaned
-  its lock/staging. Updater uses Python's standard library.
-- Decoded payload/privacy review found no internal host, real office records,
-  credentials, private query implementation or configured connection details.
+Updater compatibility: ntpath.isreserved is used when available, with equivalent
+component checks on older Python. Deprecated PureWindowsPath.is_reserved is not
+called. Windows device names, extensions, superscript digits, invalid characters,
+traversal, links/reparse points, case collisions, conflicts, staging and rollback
+guards remain. Fifteen checks passed on Python 3.10.14 and 3.12.14 with
+DeprecationWarning treated as an error, including 900 reserved paths. The newer
+native API branch was simulated; native Python >=3.13 and managed Windows
+execution were not available for direct verification here. Python references:
+https://docs.python.org/3.14/library/pathlib.html#pathlib.PurePath.is_reserved
+https://docs.python.org/3.14/library/os.path.html#os.path.isreserved
 
-Source-owner verification, retained separately rather than rerun here:
-The installed source suite ran 1,175 tests with two skips; the two desktop
-startup tests also passed separately with localhost access. Its app schema
-reference check passed. Those figures are source-owner synthetic evidence.
+Final installed public-variant checks on synthetic temporary copies:
+- December 8 -> revised December 9 -> December 10 and already-December-9 ->
+  December 10 both passed exact hashes, recheck and repeated apply.
+- The reported two-source conflict -> read-only helper -> reviewed verified-base
+  restore on disposable TEST -> generic Dec9 -> Dec10 -> synthetic office-edit
+  reapplication path passed. Unknown custom files were never auto-accepted.
+- All 11 retained private/sentinel fixture files, including settings with the
+  product link template, adapter, CSV, run, SQLite and launcher, remained intact.
+- BOM/CRLF, missing/corrupt parts, direct-Dec8 rejection, unsafe Windows names,
+  injected late write failure and exact rollback/reapply passed.
+- The installed candidate passed 89 targeted synthetic tests: 9 product-link/
+  configuration/projection, 56 Daily UI and 24 Monitor/integration cases.
+  Both link locations and the normal launcher settings projection survived.
+  The installed schema-reference check passed.
+- Independent decoded-payload review confirmed exact predecessor allowlists,
+  all target hashes, complete receipt, preserved public guide/link behavior,
+  fee field rules and absence of the private source host/real office records.
 
-No office source read, app deployment or actual Windows acceptance was
-performed here. Office work still includes the product URL setting, source
-population/quote reconciliation, signed Monitor margin/PnL comparison and
-any required direct ISS_FEE join/selection/tenor/sharing definitions. Keep
-the prior working app/run and a consistent reporting-store backup. Enable
-18:30 auto-close only on the intended profile with the PC and app running.
+Source-owner final verification, separate from the public installed checks:
+368 Daily tests passed. Complete working suite: 1,181 cases; 1,179 passed in
+the sandbox and the other two localhost startup cases passed separately.
+Schema checks, 24 Monitor/integration cases, 133 history/service/store cases
+and two end-to-end recovery checks were also reported; these overlap the
+complete suite and are not added together as extra unique tests.
+The source owner independently ran the installed public candidate suite too:
+1,192 cases, with two localhost cases skipped. This is a distinct test run,
+not additional unique cases to add to the working-source suite.
 
-SHA256SUMS.txt covers this public text set. The public updater automatically
-verifies the reconstructed archive; the operator need not calculate hashes.
+The fee rule is PRODUCT_ID linked to SLD_PRODUCT.ID, NAME='ZKBSP' and
+MATURITY_TYPE='PA'. VALUE wins by column presence; AMOUNT is only for a view
+without VALUE. A null VALUE stays missing. Duplicate rows need review. Signed
+fee-ratio units differ from Monitor percentage-point units; native/Monitor
+fallback provenance is retained. No new required setting or dependency.
+
+The publisher separately verifies anonymous committed-file readback and the
+paste-only committed upgrade. SHA256SUMS.txt covers all final visible texts;
+operators need not compute hashes because the updaters check the archives.
+No office data read, Windows run, Domino deployment or business sign-off is
+established by these synthetic checks. Reconcile signed margin/PnL internally,
+retain private changes and a consistent reporting-store backup before cutover.
