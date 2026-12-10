@@ -1,40 +1,41 @@
-# Coupon Lab — December 10 correction
+# Coupon Lab — simpler replacement and Requests caption
 
-**Keep your 18 December 9 parts. Copy only these 10 files** into
-that same transfer folder, using **Raw → copy all → save UTF-8**.
-`UPDATE.py.txt` replaces your old updater. Keep every part separate.
+Your two Best but lost files will be replaced by the release versions.
+Use **`--replace-best-lost`** on the December 9 updater. No review/merge
+or reapplication of those two office edits is required.
 
-Start with [START_HERE.txt](START_HERE.txt). Your reported check applied
-no update: the guide covers the two Best but lost conflicts on a stopped
-TEST copy, then **December 8 → December 9 public.1 → December 10**.
-If December 9 already checks as applied, skip directly to its correction.
+**Already have the December 10 kit? Copy only these two run files:**
 
-| File to copy | Purpose |
+| File | Action |
 | --- | --- |
-| [UPDATE.py.txt](UPDATE.py.txt) | Replace old updater; same December 9 payload |
-| [REVIEW_BEST_LOST_CONFLICTS.py.txt](REVIEW_BEST_LOST_CONFLICTS.py.txt) | Read-only local three-way conflict review |
-| [UPDATE_DEC10.py.txt](UPDATE_DEC10.py.txt) | Apply the small correction |
-| [DEC10_PART_001.txt](DEC10_PART_001.txt) | Correction part |
-| [DEC10_PART_002.txt](DEC10_PART_002.txt) | Correction part |
-| [DEC10_PART_003.txt](DEC10_PART_003.txt) | Correction part |
-| [DEC10_PART_004.txt](DEC10_PART_004.txt) | Correction part |
-| [DEC10_PART_005.txt](DEC10_PART_005.txt) | Correction part |
-| [DEC10_PART_006.txt](DEC10_PART_006.txt) | Correction part |
-| [DEC10_PART_007.txt](DEC10_PART_007.txt) | Correction part |
+| [UPDATE.py.txt](UPDATE.py.txt) | Replace your old baseline updater |
+| [UPDATE_REQUESTS_CAPTION.py.txt](UPDATE_REQUESTS_CAPTION.py.txt) | Add the new Requests-caption updater |
 
+Keep **all 25 numbered parts and `UPDATE_DEC10.py.txt` unchanged**.
+If December 10 is already installed, only the caption updater is needed.
+Open each file, click **Raw**, copy all and save as UTF-8 with its exact name.
 
-The correction confirms the signed ZKBSP annual-fee mapping and historical
-retry behavior. It preserves both office product-link settings surfaces.
-Unknown source edits stop for review; private settings, adapters, CSVs and
-stored data are preserved. No new dependency or required setting.
+Follow [START_HERE.txt](START_HERE.txt) on your independent stopped TEST
+copy: **December 9 with the two-file option → December 10 → Requests caption**.
+Already-installed December 10 copies start directly at the caption step.
+Other unknown source files still stop the update before writes.
 
-Lost the old parts? The [pinned December 9 README](https://github.com/mojizzle117/bright-pine-3e88/blob/815e1fed39f5b9613bd8a2c9a9b68bac5328c09d/README.md) links
-to them. They are also retained here as `PART_001.txt`–`PART_018.txt`.
-Use this revised updater; the payload is unchanged. No ZIP download,
-concatenation or manual checksum calculation is needed.
+For someone who only has the old December 9 parts, copy the two files
+above plus [UPDATE_DEC10.py.txt](UPDATE_DEC10.py.txt) and these seven:
+[DEC10_PART_001.txt](DEC10_PART_001.txt), [DEC10_PART_002.txt](DEC10_PART_002.txt),
+[DEC10_PART_003.txt](DEC10_PART_003.txt), [DEC10_PART_004.txt](DEC10_PART_004.txt),
+[DEC10_PART_005.txt](DEC10_PART_005.txt), [DEC10_PART_006.txt](DEC10_PART_006.txt),
+[DEC10_PART_007.txt](DEC10_PART_007.txt). That is ten run files total.
+Reuse the existing 18 `PART_...` files. Lost them? Use the
+[pinned December 9 README](https://github.com/mojizzle117/bright-pine-3e88/blob/815e1fed39f5b9613bd8a2c9a9b68bac5328c09d/README.md) to recover them, retaining the new updater.
 
-Keep [OFFICE_LINKS.txt](OFFICE_LINKS.txt), [TRADED_STATES_GUIDE.txt](TRADED_STATES_GUIDE.txt)
-and [GPT51_MAINTENANCE.txt](GPT51_MAINTENANCE.txt) for office setup/maintenance.
-[FILES.txt](FILES.txt) lists correction targets. [VERIFIED.txt](VERIFIED.txt)
-records synthetic checks and office acceptance limits;
-[SHA256SUMS.txt](SHA256SUMS.txt) covers the public text set.
+The eFlow Morning call caption becomes **Requests**; its count and
+product-creation basis are unchanged. Both office product-link surfaces
+stay configured through [OFFICE_LINKS.txt](OFFICE_LINKS.txt).
+
+The old comparison helper remains optional and is not used in this route.
+No ZIP, concatenation or extra caption part is needed. Keep
+[GPT51_MAINTENANCE.txt](GPT51_MAINTENANCE.txt) and
+[TRADED_STATES_GUIDE.txt](TRADED_STATES_GUIDE.txt) for maintenance.
+[FILES.txt](FILES.txt), [VERIFIED.txt](VERIFIED.txt) and
+[SHA256SUMS.txt](SHA256SUMS.txt) record scope and checks.

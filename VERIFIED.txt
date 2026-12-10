@@ -1,72 +1,64 @@
-COUPON LAB | DECEMBER 10 CORRECTION VERIFICATION
-Delivery coupon-lab-office-20261210-correction-public.1
-Base coupon-lab-office-20261209-daily-best-test-r1-public.1
+COUPON LAB | TWO-FILE REPLACEMENT AND REQUESTS CAPTION
 Prepared 10 December 2026, Europe/Zurich.
 
-Reuse all 18 December 9 PART_*.txt files, byte-for-byte unchanged. Replace
-UPDATE.py.txt with its compatibility revision; the baseline payload remains:
-201d5bfcd9df2be14ee5847b7325b5012d5408cefe5ebaa45eb2c2f04317bad3
-The seven DEC10_PART_*.txt files reconstruct the correction archive:
-e622ec222bd669d97de20db660be707bebc04068d9ddac7de5021d3e018c3254
-The correction has 11 targets including its receipt; the complete resulting
-receipt lists 281 managed app files. Settings, adapters, mappings and stored
-data are not targets. Ten new/replaced run files suffice with the old parts.
+Current operator decision: discard office edits to exactly
+coupon_lab/ui/best_lost.py and coupon_lab/ui/best_lost_data.py.
+UPDATE.py.txt now has --replace-best-lost for --check/--apply. Default
+checks remain strict, as do all other paths when the option is used. There
+is no operator backup/review/merge/reapply step for those two files.
+Internal atomic rollback staging remains temporary and is cleaned on success.
 
-Read-only comparison helper SHA-256:
-82cca5b2c427b3276e765a6ce53fe022091308262a57fcbdcd0cb47b88e1ddb0
-Its 38 focused synthetic checks passed. Exact Dec8/Dec9/Dec2 reference hashes
-match published sources; original office bytes are retained only inside the
-private review folder. The helper writes no installed-app files, performs no
-automatic merge and transmits nothing. Unknown source edits require review.
+The existing 18 PART_*.txt files, seven DEC10_PART_*.txt files and
+UPDATE_DEC10.py.txt are byte-identical to the prior public commit 86b2e36b.
+The application payloads they reconstruct remain:
+Dec9 baseline 201d5bfcd9df2be14ee5847b7325b5012d5408cefe5ebaa45eb2c2f04317bad3
+Dec10 correction e622ec222bd669d97de20db660be707bebc04068d9ddac7de5021d3e018c3254
 
-Updater compatibility: ntpath.isreserved is used when available, with equivalent
-component checks on older Python. Deprecated PureWindowsPath.is_reserved is not
-called. Windows device names, extensions, superscript digits, invalid characters,
-traversal, links/reparse points, case collisions, conflicts, staging and rollback
-guards remain. Fifteen checks passed on Python 3.10.14 and 3.12.14 with
-DeprecationWarning treated as an error, including 900 reserved paths. The newer
-native API branch was simulated; native Python >=3.13 and managed Windows
-execution were not available for direct verification here. Python references:
-https://docs.python.org/3.14/library/pathlib.html#pathlib.PurePath.is_reserved
-https://docs.python.org/3.14/library/os.path.html#os.path.isreserved
+Updated baseline updater SHA-256:
+d41ecb7a003f67f9f4db1ec2808bad7a1344895e6dfcbf55f1c46daef7f3358a
+Only its installation policy for the exact two names and raw race observations
+changed. Package, path, Windows reserved-name, link/reparse and rollback guards
+remain. --replace-best-lost with --extract is rejected before package access.
 
-Final installed public-variant checks on synthetic temporary copies:
-- December 8 -> revised December 9 -> December 10 and already-December-9 ->
-  December 10 both passed exact hashes, recheck and repeated apply.
-- The reported two-source conflict -> read-only helper -> reviewed verified-base
-  restore on disposable TEST -> generic Dec9 -> Dec10 -> synthetic office-edit
-  reapplication path passed. Unknown custom files were never auto-accepted.
-- All 11 retained private/sentinel fixture files, including settings with the
-  product link template, adapter, CSV, run, SQLite and launcher, remained intact.
-- BOM/CRLF, missing/corrupt parts, direct-Dec8 rejection, unsafe Windows names,
-  injected late write failure and exact rollback/reapply passed.
-- The installed candidate passed 89 targeted synthetic tests: 9 product-link/
-  configuration/projection, 56 Daily UI and 24 Monitor/integration cases.
-  Both link locations and the normal launcher settings projection survived.
-  The installed schema-reference check passed.
-- Independent decoded-payload review confirmed exact predecessor allowlists,
-  all target hashes, complete receipt, preserved public guide/link behavior,
-  fee field rules and absence of the private source host/real office records.
+The self-contained UPDATE_REQUESTS_CAPTION.py.txt has SHA-256:
+681acde4ebecce4441ae79e4437eb447a460c326f5427be4b3a099ff352924e4
+It updates only coupon_lab/ui/daily_board.py and RELEASE_MANIFEST.json.
+Final delivery: coupon-lab-office-20261210-requests-caption-public.1
+Base: coupon-lab-office-20261210-correction-public.1
+The board delta is exactly the eFlow Morning call Requests caption and removal
+of its unused import. Counts, counting basis and public product links remain.
+The helper pins the old/new board and receipt versions and verifies its
+constructed final receipt. No additional part or dependency is needed.
 
-Source-owner final verification, separate from the public installed checks:
-368 Daily tests passed. Complete working suite: 1,181 cases; 1,179 passed in
-the sandbox and the other two localhost startup cases passed separately.
-Schema checks, 24 Monitor/integration cases, 133 history/service/store cases
-and two end-to-end recovery checks were also reported; these overlap the
-complete suite and are not added together as extra unique tests.
-The source owner independently ran the installed public candidate suite too:
-1,192 cases, with two localhost cases skipped. This is a distinct test run,
-not additional unique cases to add to the working-source suite.
+New synthetic checks:
+- Baseline implementation: 12 focused tests passed. The option accepts unknown
+  text/raw bytes or missing files only for the exact two authorized names;
+  similarly named/unrelated targets, links and nonregular paths remain blocked.
+- Independent actual-parts baseline -> Dec10 protocol passed default rejection,
+  opt-in read-only check, canonical replacement, per-stage idempotence,
+  unrelated conflict with zero writes, raw staging/pre-replacement races,
+  rollback restoring text/binary/absence, BOM/CRLF and retained local files.
+- Caption implementation: seven focused checks passed, including standalone
+  apply/recheck/repeat, strict board/receipt conflicts, actual Dash card render
+  and configured/absent/unsafe product-link behavior.
+- Independent full route and already-Dec10 -> caption passed. Both caption
+  targets had staging/pre-replacement races and injected failure rollback
+  checks. Old updaters safely refuse to downgrade the newer caption receipt.
+  Exact installed render shows Requests with the same input count. Both
+  product-link surfaces and launcher settings projection survive.
+- Source owner also passed 54 working Daily UI tests and current/historical
+  direct renders across the two request-basis cases. These tests overlap
+  existing suite coverage; totals are not added as unique tests.
+- All 25 parts, Dec10 updater and decoded older packages were verified unchanged.
+  Local settings, adapter, SQLite and non-target fixture bytes were preserved.
 
-The fee rule is PRODUCT_ID linked to SLD_PRODUCT.ID, NAME='ZKBSP' and
-MATURITY_TYPE='PA'. VALUE wins by column presence; AMOUNT is only for a view
-without VALUE. A null VALUE stays missing. Duplicate rows need review. Signed
-fee-ratio units differ from Monitor percentage-point units; native/Monitor
-fallback provenance is retained. No new required setting or dependency.
+The previous fee/history correction had 89 installed targeted tests and a
+schema check, plus source-owner complete-suite evidence. That application
+payload has not been rebuilt for this workflow revision. Relevant caption
+rendering/link and atomic updater checks above cover the new changes.
 
-The publisher separately verifies anonymous committed-file readback and the
-paste-only committed upgrade. SHA256SUMS.txt covers all final visible texts;
-operators need not compute hashes because the updaters check the archives.
-No office data read, Windows run, Domino deployment or business sign-off is
-established by these synthetic checks. Reconcile signed margin/PnL internally,
-retain private changes and a consistent reporting-store backup before cutover.
+Anonymous committed readback and exact final-stage commands are verified
+separately by the publisher. SHA256SUMS.txt covers the visible text set.
+No office source read, actual Windows run, Domino deployment or financial
+reconciliation is claimed. Use an independent stopped TEST copy and check
+Requests, Best but lost and one signed margin/PnL against office evidence.

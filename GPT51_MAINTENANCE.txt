@@ -1,6 +1,6 @@
 COUPON LAB | OFFICE GPT-5.1 MAINTENANCE STARTER
-Delivery: coupon-lab-office-20261210-correction-public.1
-Base: December 9 public.1; use the two-step guide from December 8. App VERSION remains 0.10.0-domino.1.
+Delivery: coupon-lab-office-20261210-requests-caption-public.1
+Base: December 10 correction; use the three-stage route from December 8. App VERSION remains 0.10.0-domino.1.
 
 Begin with START_HERE.txt. For later changes give the approved office
 assistant this file, the relevant installed source files and their tests,
@@ -41,7 +41,7 @@ First establish the active settings path, actual installed files, symptom,
 expected behavior and row/metric definition. Ask for the smallest missing
 source fact. Do not infer unknown states, units, source joins, fee rules
 or package availability. Use the existing approved Python environment.
-Keep a clean copy, a separate TEST store/output and my private adapters,
+Keep a separate TEST store/output and my private adapters,
 settings, mappings and manual records. Explain the proposed file changes
 in plain language, make full replacement functions/files when useful,
 and test meaningful success/failure/deduplication cases with fictional data.
@@ -60,16 +60,21 @@ updates may name changed targets; compare them using --extract and retain
 the documented local diff.
 
 
-DECEMBER 10 MAINTENANCE NOTE
-Start with the current continuation guide. REVIEW_BEST_LOST_CONFLICTS
-reads only the two app source files and writes a new private review folder.
-Preserve unknown edits; never expand allowed hashes to guess compatibility.
-Apply generic Dec9 and Dec10 on a stopped TEST copy before reapplying
-reviewed office changes. Retain exact originals and the local diff.
-The confirmed fee link is ISS_FEE.PRODUCT_ID = SLD_PRODUCT.ID, with
-NAME='ZKBSP' and MATURITY_TYPE='PA'. VALUE is the signed annual ratio
-(0.01 = 1%); AMOUNT is only for a view lacking VALUE. Keep duplicate/missing
-guards and distinguish fee-ratio from Monitor percentage-point units.
-Do not sum unrelated fee rows or fill a NULL VALUE from AMOUNT when the
-VALUE column exists. Preserve native/Monitor fallback provenance and
-missing notional/tenor/FX evidence. Product URLs remain local settings.
+
+
+LATEST OPERATOR DECISION / REPLACEMENT OPTION
+Office edits to exactly coupon_lab/ui/best_lost.py and best_lost_data.py
+are discarded. Use UPDATE.py.txt --replace-best-lost with --check/--apply
+in the normal baseline transaction. Do not ask for backup/review/merge
+or reapply those two edits. Every other unknown target remains strict.
+Then apply the unchanged December 10 correction and the self-contained
+UPDATE_REQUESTS_CAPTION.py.txt. An already-December-10 copy needs only
+the caption stage; do not rerun older versions over a newer receipt.
+The final caption is Requests and the request count basis is unchanged.
+Preserve public link settings, URL encoding and launcher projection.
+
+The fee rule remains ISS_FEE.PRODUCT_ID = SLD_PRODUCT.ID, NAME='ZKBSP',
+MATURITY_TYPE='PA'; VALUE is a signed annual ratio (0.01 = 1%). AMOUNT
+is only for a view with no VALUE column. Do not fill null VALUE from
+AMOUNT, sum ambiguous duplicates or invent missing calculation inputs.
+Retain native/Monitor fallback provenance and source checks.

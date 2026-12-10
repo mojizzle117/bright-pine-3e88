@@ -20,6 +20,12 @@ ZIP_SHA256 = "201d5bfcd9df2be14ee5847b7325b5012d5408cefe5ebaa45eb2c2f04317bad3"
 PART_COUNT = int("18")
 MANIFEST = "UPDATE_MANIFEST.json"
 HEX = re.compile("[0-9a-f]{64}")
+# This explicit opt-in selects the release versions of these two files. The
+# exception is an exact path set; every other local version remains checked.
+REPLACE_BEST_LOST = frozenset({
+    "coupon_lab/ui/best_lost.py",
+    "coupon_lab/ui/best_lost_data.py",
+})
 
 
 class UpdateError(Exception):
@@ -164,17 +170,27 @@ def target(root, name):
     return path, state
 
 
-def inspect(root, contents):
+def inspect(root, contents, replace_best_lost=False, observations=None):
+    """Return needed changes, optionally recording their raw-byte observations.
+
+    The replacement option accepts any old bytes or an absent file only at the
+    two exact paths above. Links and other nonregular paths are always rejected
+    by target(), including when this option is enabled.
+    """
     changes, conflicts = [], []
     for name, (_, final, allowed) in contents.items():
         path, state = target(root, name)
+        data = path.read_bytes() if state is not None else None
+        if observations is not None:
+            observations[name] = digest(data) if data is not None else None
         try:
-            old = text_hash(path.read_bytes()) if state is not None else "absent"
+            old = text_hash(data) if data is not None else "absent"
         except UnicodeError:
             old = "unrecognized"
         if old == final:
             continue
-        if old not in allowed:
+        replace_selected = replace_best_lost and name in REPLACE_BEST_LOST
+        if old not in allowed and not replace_selected:
             conflicts.append(name)
         else:
             changes.append(name)
@@ -196,8 +212,8 @@ def extract(root, manifest_bytes, contents):
     print(f"Extracted {len(contents)} replacement files and {MANIFEST}.")
 
 
-def replace_files(root, contents):
-    changes = inspect(root, contents)
+def replace_files(root, contents, replace_best_lost=False):
+    changes = inspect(root, contents, replace_best_lost=replace_best_lost)
     if not changes:
         print("Already applied.")
         return
@@ -210,18 +226,20 @@ def replace_files(root, contents):
     replaced, created = [], []
     preserve = False
     try:
-        changes = inspect(root, contents)
+        # Observe every file under the update lock before staging any writes.
+        # Raw hashes also detect byte-only edits (for example line endings).
+        originals = {}
+        changes = inspect(root, contents, replace_best_lost=replace_best_lost,
+                          observations=originals)
         if not changes:
             print("Already applied.")
             return
         work = Path(tempfile.mkdtemp(prefix=".couponlab-stage-", dir=root))
-        originals = {}
         for name in changes:
             path, state = target(root, name)
             data = path.read_bytes() if state is not None else None
-            if (text_hash(data) if data is not None else "absent") not in contents[name][2]:
+            if (digest(data) if data is not None else None) != originals[name]:
                 raise UpdateError("File changed during staging: " + name)
-            originals[name] = digest(data) if data is not None else None
             staged = work / "after" / name
             staged.parent.mkdir(parents=True, exist_ok=True)
             staged.write_bytes(contents[name][0])
@@ -284,9 +302,13 @@ def main():
     modes.add_argument("--apply", action="store_true", help="apply checked replacements on the candidate copy")
     modes.add_argument("--extract", type=Path, help="inspect the full replacement files in a new or empty folder")
     parser.add_argument("--parts", action="store_true", help="always reconstruct from adjacent PART_001.txt onward")
+    parser.add_argument("--replace-best-lost", action="store_true",
+                        help="replace edits in exactly best_lost.py and best_lost_data.py with the package versions")
     args = parser.parse_args()
     if (args.extract is None) != (args.app is not None):
         parser.error("use --app with --check or --apply, or use --extract FOLDER on its own")
+    if args.replace_best_lost and args.extract is not None:
+        parser.error("--replace-best-lost is only valid with --check or --apply")
     manifest, manifest_bytes, contents = read_package(args.parts)
     print(manifest["base_delivery"] + " -> " + manifest["delivery"])
     if args.extract is not None:
@@ -296,10 +318,10 @@ def main():
     if target(root, "run_coupon_lab.py")[1] is None:
         raise UpdateError("Choose the installed app folder containing run_coupon_lab.py.")
     if args.check:
-        changes = inspect(root, contents)
+        changes = inspect(root, contents, replace_best_lost=args.replace_best_lost)
         print(f"Ready to apply: {len(changes)} replacement files." if changes else "Already applied.")
     else:
-        replace_files(root, contents)
+        replace_files(root, contents, replace_best_lost=args.replace_best_lost)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,24 @@
-COUPON LAB | DECEMBER 10 INCREMENTAL CORRECTION
+COUPON LAB | UPDATE ROUTE AND FILE SCOPE
+
+        Stage 1: UPDATE.py.txt applies the unchanged 58-target December 9 public.1
+        payload. --replace-best-lost authorizes canonical replacement of exactly
+        coupon_lab/ui/best_lost.py and coupon_lab/ui/best_lost_data.py. All other
+        source checks remain strict. No comparison or edit preservation for those two.
+
+        Stage 2: UPDATE_DEC10.py.txt and all seven DEC10_PART files are unchanged.
+        Its original 11-target correction inventory follows below.
+
+        Stage 3: UPDATE_REQUESTS_CAPTION.py.txt changes only:
+          coupon_lab/ui/daily_board.py
+          RELEASE_MANIFEST.json
+        It preserves public-only link behavior and changes no counting rule.
+
+        No private settings, adapter, CSV, input/output or reporting database is
+        a replacement target. The old review helper is optional, not part of the
+        instructed route. The final caption receipt records the delivered code.
+
+        ORIGINAL DECEMBER 10 CORRECTION INVENTORY
+        COUPON LAB | DECEMBER 10 INCREMENTAL CORRECTION
 coupon-lab-office-20261210-correction-public.1
 Base: coupon-lab-office-20261209-daily-best-test-r1-public.1
 

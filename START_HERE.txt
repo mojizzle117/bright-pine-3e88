@@ -1,145 +1,121 @@
-COUPON LAB | DECEMBER 10 CORRECTION AND OFFICE CONTINUATION
-Delivery coupon-lab-office-20261210-correction-public.1
-Base: December 9 combined public.1; earlier office copy: December 8 r2.
+COUPON LAB | REPLACE THE TWO BEST BUT LOST FILES AND SHOW REQUESTS
+Updated 10 December 2026.
 
-WHAT TO DO IN YOUR REPORTED SITUATION
-Your December 9 --check stopped at best_lost.py and best_lost_data.py.
-That check did not apply the update. The deprecation warning was separate.
-Keep your working app. Use a stopped TEST copy, review those two files,
-apply generic December 9 there, apply this small December 10 correction,
-then restore any reviewed office edits and test. Do not force unknown hashes.
+Your decision is to discard office edits of exactly:
+  coupon_lab/ui/best_lost.py
+  coupon_lab/ui/best_lost_data.py
 
-1. COPY ONLY TEN RUN FILES; REUSE YOUR OLD PARTS
+The new --replace-best-lost option installs their canonical release
+versions as part of the normal December 9 update. You do not back up,
+review, merge or reapply edits to those two files. Other source targets
+still have strict version checks. The optional old review helper is not
+used by this route and does not need copying.
 
-Keep the existing transfer folder containing PART_001.txt through
-PART_018.txt from December 9. Their contents are unchanged. From the new
-GitHub page use Raw, select all text, save UTF-8 with exact filenames:
+The final small updater changes the eFlow Morning call caption to Requests.
+It does not change the number or its product-creation counting rule.
+Both office product-link settings surfaces remain available.
 
-  UPDATE.py.txt                     REPLACE the existing old updater
-  REVIEW_BEST_LOST_CONFLICTS.py.txt   new read-only comparison helper
-  UPDATE_DEC10.py.txt                new incremental updater
-  DEC10_PART_001.txt through DEC10_PART_007.txt   new correction parts
+1. WHAT TO COPY
 
-This is 10 files to copy. Keep all 25 parts separate in the SAME
-transfer folder. PART_... belongs to December 9; DEC10_PART_... belongs
-to December 10. Never combine them, rename them or paste their contents
-into PowerShell. Both updaters verify their own parts automatically.
-Use --parts in the commands below even if there are ZIP files nearby.
-There is no new ZIP download or manual checksum step.
+Already have the December 10 kit and all parts?
+  REPLACE UPDATE.py.txt with the new file from GitHub.
+  ADD UPDATE_REQUESTS_CAPTION.py.txt.
+Those are the only two run files needing recopy/addition. Read this
+updated guide on GitHub. Keep all 25 numbered parts and UPDATE_DEC10.py.txt.
 
-If you lost the old 18 parts, recover them from the pinned December 9
-README linked on the front page. Use this NEW UPDATE.py.txt with them.
-The new updater removes the deprecated Python reserved-name call while
-retaining Windows filename, source-conflict and rollback safeguards.
+Already INSTALLED the generic December 10 correction successfully?
+  Only ADD UPDATE_REQUESTS_CAPTION.py.txt and follow step 4.
+  Do not rerun the older December 9 baseline over a newer installed build.
 
-2. MAKE A STOPPED TEST COPY
+Only have the earlier December 9 transfer folder?
+  Copy the ten current run files linked in README into that same folder:
+  UPDATE.py.txt, UPDATE_DEC10.py.txt, UPDATE_REQUESTS_CAPTION.py.txt,
+  DEC10_PART_001.txt through DEC10_PART_007.txt.
+  Reuse PART_001.txt through PART_018.txt already there.
 
-Stop the app/Python server before copying (Ctrl+C in its terminal where
-applicable). Closing the browser tab alone does not stop it or its timer.
-Use an independent stopped TEST copy of the installed app. You may reuse
-your existing disposable candidate if it is separate from the working
-app and has no running writer, or make a new sibling copy. The suggested
-name CouponLab_Dec10_TEST is optional; your usual TEST name is fine.
-Keep the old working folder and monthly run. Preserve private settings,
-adapter, CSVs and local mappings. An app-folder copy does not back up a
-store located elsewhere. Make any SQLite backup consistently with writers
-stopped or by the approved SQLite backup procedure.
+Use GitHub Raw -> copy all -> save UTF-8, exact filenames, extensions
+visible. Keep every part separate. No ZIP, combining, extra environment
+variable or manual checksum calculation is needed. The caption updater
+is self-contained and needs no additional part. If old parts are lost,
+use the pinned December 9 README linked from the front page to recover
+them; keep the NEW UPDATE.py.txt rather than the old pinned updater.
 
-Use settings.TEST.json in the new app, copied from your active settings
-if needed. Choose a separate output_folder and daily_reporting.store
-(a consistent TEST store backup if you need existing days/manual entries).
-Keep daily_reporting.auto_close false while testing. Check absolute paths
-into the old app. Relative settings paths resolve from the settings folder.
-Use the existing approved office Python environment, not a new installation.
+2. SELECT YOUR STOPPED TEST COPY
 
-In PowerShell, enter these paths and go to the TRANSFER folder:
+Use an independent, stopped TEST copy. Your existing disposable folder
+name is fine. Stop its Python/app process (Ctrl+C where applicable);
+closing a browser tab alone does not stop the server or its timer.
+Keep the original working app separate. No special backup/review of the
+two files above is required. Existing settings, adapter, CSVs and data
+stay with the copy. If settings.TEST.json does not exist, copy your
+active office settings into that filename inside the TEST app. Set its
+output_folder and daily_reporting.store to separate TEST locations,
+retain the approved source configuration, and set daily_reporting.auto_close
+false while testing. Keep production storage separate. If you
+copy a SQLite store, make the copy consistently with writers stopped or
+through the approved SQLite backup procedure. Do not overwrite a live store.
 
-  $Transfer = Read-Host "Existing December 9 transfer folder containing the parts"
-  $Trial = Read-Host "Full path to the independent stopped TEST app copy"
+In PowerShell set the paths and go to the TRANSFER folder:
+
+  $Transfer = Read-Host "Transfer folder containing the existing parts and new updaters"
+  $Trial = Read-Host "Independent stopped TEST app folder"
   if (-not (Test-Path -LiteralPath (Join-Path $Trial 'run_coupon_lab.py') -PathType Leaf)) { throw 'Select the TEST app folder containing run_coupon_lab.py' }
-  Test-Path -LiteralPath (Join-Path $Trial 'run_coupon_lab.py')
   Set-Location -LiteralPath $Transfer
-  python --version
+
+Use the approved Python environment that already runs your office app.
+Run commands one at a time. Stop if a command fails; do not continue
+merely because a later command can still be pasted.
+
+3. YOUR REPORTED CASE: DECEMBER 8 / UNFINISHED DECEMBER 9
+
+Your earlier --check stopped without applying. Run this sequence:
+
+  python -B UPDATE.py.txt --parts --app "$Trial" --replace-best-lost --check
+  python -B UPDATE.py.txt --parts --app "$Trial" --replace-best-lost --apply
   python -B UPDATE.py.txt --parts --app "$Trial" --check
-
-Expect True from Test-Path. Choose the applicable route:
-- Already applied: December 9 targets match. Skip to step 5.
-- Ready to apply: no source conflicts. Go to step 4.
-- Conflict: stop the install and use step 3. Unknown office edits are
-  preserved; the updater has not written app files.
-
-3. REVIEW THE TWO BEST BUT LOST CONFLICTS
-
-  python -B REVIEW_BEST_LOST_CONFLICTS.py.txt --app "$Trial"
-
-It identifies exact known normalized versions (December 8 r2, December
-9 public.1, or the earlier December 2 source) or says review is needed.
-It does not fix or overwrite a source file. To create a three-way review:
-
-  $Review = Read-Host "NEW private review folder outside the app (parent must exist)"
-  python -B REVIEW_BEST_LOST_CONFLICTS.py.txt --app "$Trial" --review "$Review" --parts-dir "$Transfer"
-
-Do not create that final review folder first. The helper creates it and
-refuses to reuse an existing folder. Open READ_ME_FIRST.txt inside it.
-base/ is the verified December 8 source; office/ retains your exact two
-files; incoming/ is verified December 9. The three diff pairs show the
-release changes and local edits. Review contents stay inside the bank.
-Do not paste the office files/diffs back into a public or home chat.
-
-With the approved office GPT assistant, decide which local changes are
-still required and retain a separate reviewed merge/change plan. A known
-earlier version is different from an unknown customization. Never infer
-the cause from the filenames alone. If you cannot decide, keep using the
-original working app while the stopped TEST copy is reviewed internally.
-
-ONLY on the disposable stopped TEST copy, after preserving/reviewing both
-originals, restore these two verified base files for the generic trial:
-
-  Copy-Item -LiteralPath (Join-Path $Review 'base\coupon_lab\ui\best_lost.py') -Destination (Join-Path $Trial 'coupon_lab\ui\best_lost.py')
-  Copy-Item -LiteralPath (Join-Path $Review 'base\coupon_lab\ui\best_lost_data.py') -Destination (Join-Path $Trial 'coupon_lab\ui\best_lost_data.py')
-  python -B UPDATE.py.txt --parts --app "$Trial" --check
-
-Other conflicts need their own review; this helper only handles the two
-reported files. Do not edit UPDATE_MANIFEST or allowlists to make them pass.
-
-4. APPLY DECEMBER 9 TO THE TEST COPY
-
-  python -B UPDATE.py.txt --parts --app "$Trial" --apply
-  python -B UPDATE.py.txt --parts --app "$Trial" --check
-
-Expect Applied then Already applied. Keep the reviewed office changes
-aside until AFTER step 5, so the next updater can recognize the generic
-known predecessor. All parts and source hashes are checked before writes.
-
-5. APPLY THE SMALL DECEMBER 10 CORRECTION
-
   python -B UPDATE_DEC10.py.txt --parts --app "$Trial" --check
   python -B UPDATE_DEC10.py.txt --parts --app "$Trial" --apply
   python -B UPDATE_DEC10.py.txt --parts --app "$Trial" --check
 
-Expect Ready to apply, Applied, Already applied. This correction requires
-December 9 public.1; it must reject an un-updated December 8 copy. A missing
-or damaged part means recopy that set and recheck. A valid-looking damaged
-part may require recopying the whole correction set. Keep old parts separate
-from the correction's differently named parts; both sets can coexist here.
+Each stage should report Ready to apply, Applied, then Already applied.
+A repeated stage can report Already applied immediately. The final
+December 9 check intentionally has no replacement option: it checks
+that the full canonical release now matches.
 
-A customized correction target stops before writes. In a new empty review
-folder inspect incoming full files without applying:
+The option applies only to the two exact filenames listed above. It
+does not authorize changes to other unknown source versions and does
+not bypass links, junctions, unsafe path or package integrity checks.
+An unrelated conflict stops the entire application before any files
+are replaced. Address that unrelated file separately inside the office.
+Do not edit allowed hashes or use a general force/ignore switch.
 
-  python -B UPDATE_DEC10.py.txt --parts --extract ".\incoming_dec10"
+The usual atomic update retains temporary internal rollback data during
+the transaction and removes it after success; there is no operator
+file-backup, comparison or restore step for the two discarded edits.
+If a transaction fails it restores its original bytes where possible.
+Follow any failure message and do not launch an uncertain partial copy.
 
-Compare conflicts on the stopped TEST copy. Keep their office originals.
-Do not bypass integrity checks or copy the entire archive over a running app.
-After a power loss/interrupted install, use a fresh stopped copy rather
-than launching a candidate whose completion is uncertain.
+After this sequence go to step 4. Once December 10 is installed, do not
+rerun the older baseline: its strict checks prevent downgrading later
+corrections. For an already-December-9-only copy, apply/check the
+December 10 stage and then step 4. For already-December-10, skip step 3.
 
-6. TEST AND RESTORE REVIEWED OFFICE EDITS
+4. APPLY THE REQUESTS CAPTION
 
-After both generic updates check as applied, reapply only the office edits
-you reviewed in step 3. Do not bulk-copy the old best_lost files back over
-the new release, because that discards its features/fixes. A deliberate
-source variation can be flagged by later --check; keep its documented diff.
-Never forge the release receipt to hide it.
+  python -B UPDATE_REQUESTS_CAPTION.py.txt --app "$Trial" --check
+  python -B UPDATE_REQUESTS_CAPTION.py.txt --app "$Trial" --apply
+  python -B UPDATE_REQUESTS_CAPTION.py.txt --app "$Trial" --check
+
+Expect Ready to apply, Applied, Already applied. Repeating this caption
+step is safe and reports Already applied. It requires the generic
+December 10 correction or its own known final version. It checks the
+board file and release receipt strictly, changes only the caption file
+and receipt, and preserves the configured product links.
+Any unrelated caption-target customization stops; --replace-best-lost
+does not apply to this updater. If this caption is already applied,
+skip the older stages and use its final --check only.
+
+5. RUN AND VERIFY
 
   Set-Location -LiteralPath $Trial
   python run_coupon_lab.py selftest
@@ -148,39 +124,27 @@ Never forge the release receipt to hide it.
   $Run = Read-Host "Existing completed monthly run folder"
   python run_coupon_lab.py start --settings settings.TEST.json --run "$Run"
 
-Expect nonzero tests and zero failures/errors; review skips. The Daily
-preview is read-only. Choose a known date and use the same TEST settings
-throughout. Existing monthly runs can be reused for the display check;
-this Daily correction does not recalculate the monthly inputs.
+Use the same reviewed TEST settings throughout, changing the example
+date to a known office date if needed. The dated preview is read-only.
+Verify Requests on the eFlow Morning call card and the unchanged count.
+Verify Best but lost displays the release behavior, including its
+charts and Booking Center selection, with no reapplication of the two
+discarded office edits. Check both product-link locations with your
+existing daily_reporting.product_url_template (OFFICE_LINKS.txt).
 
-Confirm one fixing-day product's margin and signed PnL against Activity
-Monitor. The confirmed direct rule is ISS_FEE.PRODUCT_ID = SLD_PRODUCT.ID,
-NAME='ZKBSP', MATURITY_TYPE='PA'. Its signed ratio 0.01 means 1% p.a.
-VALUE is used when that column exists; AMOUNT is used only by a view
-without VALUE. NULL VALUE is missing evidence, not a reason to take AMOUNT.
-Multiple matching rows need review; the reader must not multiply trades.
-Existing reviewed Monitor/native PnL fallbacks remain available and their
-provenance is identified. Missing ticket, tenor or FX keeps fee-calculated
-PnL incomplete unless reviewed native/Monitor PnL is available, including
-an actual zero. The annual margin can still be displayed. Do not rescale
-the raw fee fraction as though it were a Monitor percentage-point value.
-No new settings or dependency is required for the normal source layout.
-docs/37_DAILY_REPORTING_PILOT.txt covers optional reviewed views/tenor.
+Compare one initially fixing product's signed margin and CHF PnL with
+Activity Monitor. The confirmed fee rule is ISS_FEE.PRODUCT_ID linked
+to SLD_PRODUCT.ID, NAME='ZKBSP', MATURITY_TYPE='PA'. VALUE is preferred
+by column presence; AMOUNT is only for a view lacking VALUE. A null
+VALUE is missing evidence. A signed ratio 0.01 means 1% p.a. Duplicate
+rows require review. Reviewed native/Monitor PnL can remain available
+when fee-calculation inputs are missing, including an actual zero.
+The fee/history correction adds no new required setting or dependency.
 
-Check that a successful historical retry clears the earlier source error
-when reopening the day. Preserve saved manual entries, comments and captures.
-Verify both SLD link locations with your existing local
-daily_reporting.product_url_template setting (OFFICE_LINKS.txt). Check
-Best but lost comparisons, charts and Booking Center selection after any
-office merge. Old snapshots are recorded evidence; do not delete the
-reporting store or rewrite them merely to force new totals.
-
-7. ACCEPT OR ROLL BACK
-
-After internal reconciliation choose the approved app/settings/store and
-update shortcuts. Keep the old app, settings and matching run for rollback.
-Stop the TEST app and return to those paths if checks fail. Preserve new
-manual entries and coordinate any store restore with its owner. Apply the
-same reviewed code to apps sharing a store. Scheduled 18:30 Zurich capture
-needs the intended auto_close profile, awake PC and running app process.
-This transfer does not install a Windows service or wake the PC.
+Keep private data, configured URLs/queries and records inside the office.
+Preserve reporting history/manual entries; do not erase the store to
+force agreement. After internal acceptance use the chosen app/profile
+and update shortcuts. Revert to the original working app/settings/run
+if the TEST result fails. Coordinate any store restore with its owner.
+Scheduled 18:30 capture requires the intended profile, awake PC and
+running app; closing the browser does not stop that process.

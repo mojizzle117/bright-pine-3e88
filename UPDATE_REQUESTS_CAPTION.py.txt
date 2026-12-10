@@ -1,0 +1,301 @@
+"""Apply the Requests caption to a stopped Dec10 public candidate.
+
+Self-contained; standard library only. Changes daily_board.py and its receipt.
+"""
+import argparse
+import base64
+import hashlib
+import json
+import lzma
+import os
+from pathlib import Path
+import shutil
+import stat
+import sys
+import tempfile
+
+class UpdateError(Exception):
+    """Safe operator-facing error; no office contents or private paths."""
+
+
+
+
+BOARD = 'coupon_lab/ui/daily_board.py'
+RECEIPT = 'RELEASE_MANIFEST.json'
+BASE_DELIVERY = 'coupon-lab-office-20261210-correction-public.1'
+DELIVERY = 'coupon-lab-office-20261210-requests-caption-public.1'
+BASE_BOARD_SHA256 = '0938b6c5dfccb87ba6a9d198de16f1ef0846835ecc588837fef42360a4771adb'
+BOARD_SHA256 = 'e9a59c7b0b031df31e578aec24093acfd01380794fb61a7db8aa70815a949c2b'
+BASE_RECEIPT_SHA256 = 'e1f03b9d23e2eb282cd79e664488d1479d14e774456573702c226fd4d5a1e851'
+RECEIPT_SHA256 = 'ad5890c65f5d9eaa1d519f9f10907d3ffe3317c14d570799e8f62774ff48ff43'
+
+
+
+BOARD_PAYLOAD = (
+    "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"
+)
+
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def text_hash(data):
+    text = data.decode("utf-8-sig")
+    if "\x00" in text:
+        raise UnicodeError("Non-text file")
+    return digest(text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8"))
+
+
+def checked_path(path):
+    """Reject symbolic links, junctions and other reparse points, including parents."""
+    try:
+        state = path.lstat()
+    except FileNotFoundError:
+        return None
+    if (stat.S_ISLNK(state.st_mode)
+            or getattr(state, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)):
+        raise UpdateError("A selected path is a link or reparse point. Use the physical app or inspection folder.")
+    return state
+
+
+def folder_path(value, create=False):
+    root = Path(os.path.abspath(value))
+    for parent in [*reversed(root.parents), root]:
+        state = checked_path(parent)
+        if state is None:
+            if create:
+                parent.mkdir()
+            else:
+                raise UpdateError("App folder does not exist. Select the folder containing run_coupon_lab.py.")
+        elif not stat.S_ISDIR(state.st_mode):
+            raise UpdateError("Select a regular directory.")
+    return root
+
+
+def target(root, name):
+    path = root / name
+    for parent in reversed(path.parents):
+        if parent == root or root in parent.parents:
+            state = checked_path(parent)
+            if state is not None and not stat.S_ISDIR(state.st_mode):
+                raise UpdateError("Invalid parent directory for " + name + ".")
+    state = checked_path(path)
+    if state is not None and not stat.S_ISREG(state.st_mode):
+        raise UpdateError("Expected a regular file for " + name + ".")
+    return path, state
+
+
+def inspect(root, contents, observations=None):
+    """Check strict known versions and optionally record raw-byte observations."""
+    changes, conflicts = [], []
+    for name, (_, final, allowed) in contents.items():
+        path, state = target(root, name)
+        data = path.read_bytes() if state is not None else None
+        if observations is not None:
+            observations[name] = digest(data) if data is not None else None
+        try:
+            old = text_hash(data) if data is not None else "absent"
+        except UnicodeError:
+            old = "unrecognized"
+        if old == final:
+            continue
+        if old not in allowed:
+            conflicts.append(name)
+        else:
+            changes.append(name)
+    if conflicts:
+        for name in sorted(conflicts):
+            print("Conflict: " + name)
+        raise UpdateError("Unexpected local version(s). Compare these files on the candidate copy before retrying.")
+    return changes
+
+
+def replace_files(root, contents):
+    changes = inspect(root, contents)
+    if not changes:
+        print("Already applied.")
+        return
+    lock = root / ".couponlab-update.lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        raise UpdateError("Another update or an interrupted update holds .couponlab-update.lock. Stop and review the candidate copy.") from None
+    work = None
+    replaced, created = [], []
+    preserve = False
+    try:
+        # Observe every file under the update lock before staging any writes.
+        # Raw hashes also detect byte-only edits (for example line endings).
+        originals = {}
+        changes = inspect(root, contents, observations=originals)
+        if not changes:
+            print("Already applied.")
+            return
+        work = Path(tempfile.mkdtemp(prefix=".couponlab-stage-", dir=root))
+        for name in changes:
+            path, state = target(root, name)
+            data = path.read_bytes() if state is not None else None
+            if (digest(data) if data is not None else None) != originals[name]:
+                raise UpdateError("File changed during staging: " + name)
+            staged = work / "after" / name
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(contents[name][0])
+            if state is not None:
+                backup = work / "before" / name
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                backup.write_bytes(data)
+                for file in (backup, staged):
+                    file.chmod(stat.S_IMODE(state.st_mode))
+        for name in changes:
+            path, state = target(root, name)
+            if (digest(path.read_bytes()) if state is not None else None) != originals[name]:
+                raise UpdateError("File changed before replacement: " + name)
+            for parent in reversed(path.parents):
+                if root in parent.parents and checked_path(parent) is None:
+                    parent.mkdir()
+                    created.append(parent)
+            os.replace(work / "after" / name, path)
+            replaced.append(name)
+        if inspect(root, contents):
+            raise UpdateError("Final check found an incomplete update.")
+        print(f"Applied {len(replaced)} replacement files.")
+    except BaseException:
+        failed = False
+        for name in reversed(replaced):
+            try:
+                path, state = target(root, name)
+                if state is None or digest(path.read_bytes()) != digest(contents[name][0]):
+                    raise OSError()
+                backup = work / "before" / name
+                if backup.is_file():
+                    os.replace(backup, path)
+                else:
+                    path.unlink()
+            except (OSError, UpdateError):
+                failed = True
+        for parent in reversed(created):
+            try:
+                parent.rmdir()
+            except OSError:
+                pass
+        if failed:
+            preserve = True
+            print("Rollback incomplete. Keep the candidate and its " + work.name + " staging folder for internal recovery.")
+        elif replaced:
+            print("Restored the previous candidate files.")
+        raise
+    finally:
+        if work is not None and not preserve:
+            shutil.rmtree(work)
+        if not preserve:
+            lock.rmdir()
+
+
+def read_package(root):
+    """Decode pinned public source and construct its pinned receipt locally."""
+    board = lzma.decompress(base64.b64decode(BOARD_PAYLOAD, validate=True))
+    if digest(board) != BOARD_SHA256:
+        raise UpdateError("Caption package checksum mismatch. Recopy this TXT file.")
+    path, state = target(root, RECEIPT)
+    if state is None:
+        raise UpdateError("Conflict: RELEASE_MANIFEST.json. Apply the Dec10 correction first.")
+    data = path.read_bytes()
+    try:
+        known = text_hash(data)
+    except UnicodeError:
+        known = "unrecognized"
+    if known not in {BASE_RECEIPT_SHA256, RECEIPT_SHA256}:
+        raise UpdateError("Conflict: RELEASE_MANIFEST.json. Expected the Dec10 public correction or this caption release.")
+    receipt = json.loads(data.decode("utf-8-sig"))
+    receipt["base_delivery"] = BASE_DELIVERY
+    receipt["delivery"] = DELIVERY
+    receipt["files"][BOARD] = BOARD_SHA256
+    final_receipt = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    if digest(final_receipt) != RECEIPT_SHA256:
+        raise UpdateError("Caption receipt checksum mismatch. Recopy this TXT file.")
+    return {
+        BOARD: (board, BOARD_SHA256, {BASE_BOARD_SHA256}),
+        RECEIPT: (final_receipt, RECEIPT_SHA256, {BASE_RECEIPT_SHA256}),
+    }
+
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app", type=Path, required=True,
+                        help="stopped candidate folder containing run_coupon_lab.py")
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--check", action="store_true", help="check without changing files")
+    modes.add_argument("--apply", action="store_true", help="apply the checked caption patch")
+    args = parser.parse_args()
+    root = folder_path(args.app)
+    if target(root, "run_coupon_lab.py")[1] is None:
+        raise UpdateError("Choose the installed app folder containing run_coupon_lab.py.")
+    contents = read_package(root)
+    print(BASE_DELIVERY + " -> " + DELIVERY)
+    if args.check:
+        changes = inspect(root, contents)
+        print(f"Ready to apply: {len(changes)} replacement files." if changes else "Already applied.")
+    else:
+        replace_files(root, contents)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except UpdateError as error:
+        sys.exit(str(error))
+    except (OSError, ValueError, UnicodeError, KeyError, TypeError, lzma.LZMAError):
+        sys.exit("Update did not finish. Check file access and recopy the complete caption TXT if needed.")
+
